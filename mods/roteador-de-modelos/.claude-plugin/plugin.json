@@ -1,0 +1,6 @@
+{
+  "name": "roteador-de-modelos",
+  "version": "0.1.0",
+  "description": "Classifica cada pedido e distribui o trabalho: Fable 5.2 planeja o muito complexo, Opus 5.5 executa o complexo, Sonnet 5.5 executa o simples.",
+  "types": "./types/index.d.ts"
+}
