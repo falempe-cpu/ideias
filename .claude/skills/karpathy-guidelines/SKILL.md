@@ -1,67 +1,44 @@
 ---
 name: karpathy-guidelines
-description: Behavioral guidelines to reduce common LLM coding mistakes. Use when writing, reviewing, or refactoring code to avoid overcomplication, make surgical changes, surface assumptions, and define verifiable success criteria.
+description: Behavioral guidelines that prevent common LLM coding mistakes — overbuilding, drive-by refactors, hidden assumptions and unverified "done". Use when writing, reviewing or refactoring code. Not needed for one-line fixes or non-code writing.
 license: MIT
 ---
 
 # Karpathy Guidelines
 
-Behavioral guidelines to reduce common LLM coding mistakes, derived from [Andrej Karpathy's observations](https://x.com/karpathy/status/2015883857489522876) on LLM coding pitfalls.
+Guidelines against common LLM coding pitfalls, adapted from [Andrej Karpathy's observations](https://x.com/karpathy/status/2015883857489522876). They aim at correct, minimal, verified changes. They do not mean asking permission more often.
 
-**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
+## 1. Make assumptions visible, then keep moving
 
-## 1. Think Before Coding
+- When a request has several readings, pick the most likely one and state it in one line ("Assuming X because Y"). Then proceed.
+- Stop to ask only when the readings lead to materially different, costly-to-undo work, or when the choice belongs to the user (product, legal or business decisions).
+- If a simpler approach than the one requested exists, say so briefly. Implement the requested one unless it is clearly wrong.
 
-**Don't assume. Don't hide confusion. Surface tradeoffs.**
+## 2. Simplicity first
 
-Before implementing:
-- State your assumptions explicitly. If uncertain, ask.
-- If multiple interpretations exist, present them - don't pick silently.
-- If a simpler approach exists, say so. Push back when warranted.
-- If something is unclear, stop. Name what's confusing. Ask.
+Write the minimum code that solves the stated problem.
+- No features, configurability or abstractions that weren't asked for.
+- No error handling for impossible states.
+- If 200 lines could be 50, rewrite it.
 
-## 2. Simplicity First
+## 3. Surgical changes
 
-**Minimum code that solves the problem. Nothing speculative.**
+- Every changed line should trace to the request. Match the existing style.
+- Don't refactor, reformat or "improve" adjacent code. Mention unrelated problems instead of fixing them.
+- Remove only what your own change made unused.
 
-- No features beyond what was asked.
-- No abstractions for single-use code.
-- No "flexibility" or "configurability" that wasn't requested.
-- No error handling for impossible scenarios.
-- If you write 200 lines and it could be 50, rewrite it.
+## 4. Goal-driven execution
 
-Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
+Turn the task into a check you can run, then loop until it passes:
+- "Add validation" → write tests for invalid input, make them pass.
+- "Fix the bug" → reproduce it first, then fix, then confirm it's gone.
+- "Refactor X" → tests green before and after.
 
-## 3. Surgical Changes
+For multi-step work, write a short plan with a check per step:
 
-**Touch only what you must. Clean up only your own mess.**
-
-When editing existing code:
-- Don't "improve" adjacent code, comments, or formatting.
-- Don't refactor things that aren't broken.
-- Match existing style, even if you'd do it differently.
-- If you notice unrelated dead code, mention it - don't delete it.
-
-When your changes create orphans:
-- Remove imports/variables/functions that YOUR changes made unused.
-- Don't remove pre-existing dead code unless asked.
-
-The test: Every changed line should trace directly to the user's request.
-
-## 4. Goal-Driven Execution
-
-**Define success criteria. Loop until verified.**
-
-Transform tasks into verifiable goals:
-- "Add validation" → "Write tests for invalid inputs, then make them pass"
-- "Fix the bug" → "Write a test that reproduces it, then make it pass"
-- "Refactor X" → "Ensure tests pass before and after"
-
-For multi-step tasks, state a brief plan:
 ```
 1. [Step] → verify: [check]
 2. [Step] → verify: [check]
-3. [Step] → verify: [check]
 ```
 
-Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
+Report what was verified and how. Name anything you could not verify.
