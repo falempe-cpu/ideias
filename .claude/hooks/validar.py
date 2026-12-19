@@ -142,9 +142,10 @@ def validate(path):
     elif low.endswith(".md"):
         errs = check_md(path, text)
     elif low.endswith(".py"):
-        r = subprocess.run([sys.executable, "-m", "py_compile", path], capture_output=True, text=True)
-        if r.returncode:
-            errs = [r.stderr.strip().splitlines()[-1]]
+        try:
+            compile(text, path, "exec")  # checa sintaxe sem gravar __pycache__
+        except SyntaxError as e:
+            errs = [f"erro de sintaxe Python na linha {e.lineno}: {e.msg}"]
     return errs
 
 
