@@ -69,7 +69,6 @@ As Skills da conta são sincronizadas e daqui eu só consigo lê-las. As ações
 ## 4. Pendências e pontos de atenção
 
 - **Correções de corpo que ficaram só como recomendação** (estão em `_notas/diagnostico.md`):
-  - licitacao-analyzer cita como vigentes a Lei 8.666/93, a Lei 10.520/02 e a tomada de preços, tudo revogado desde 30/12/2023. **Prioridade alta.**
   - jurisprudencia-ia cita uma skill "ELIS" que não existe.
   - voz-do-fabio cita personas que não têm skill.
   - assistente-juridico-licitacoes repete o corpo inteiro num "prompt final".
@@ -82,6 +81,22 @@ As Skills da conta são sincronizadas e daqui eu só consigo lê-las. As ações
   - "revisa essa petição": revisor-senior × jusmanizer;
   - "busca jurisprudência": jurisprudencia-ia × pesquisa-juridica.
 - **edicao-de-video:** a pasta inclui os 7,5 MB de assets originais sem alteração. Só o SKILL.md mudou.
+
+## 4.1 licitacao-analyzer corrigida pela Lei 14.133/2021 (feito em 19/12/2026)
+
+- **Nova regra de partida:** a skill começa definindo a lei aplicável pelas datas, com o regime de transição dos arts. 190, 191 e 193 e da LC 198/2023. As Leis 8.666, 10.520 e o RDC ficaram restritos aos contratos e processos de transição. Tomada de preços e convite em edital novo viram achado crítico.
+- **Corrigido em `references/legislacao.md`:**
+  - modalidades por objeto (art. 28), não por valor;
+  - prazos do art. 55 por objeto e critério;
+  - incisos dos arts. 74 e 75 (obra de arte é dispensa, não inexigibilidade);
+  - limites de dispensa com a atualização anual (art. 182);
+  - limite de 50% só para reforma (art. 125);
+  - vigência dos arts. 105 a 114;
+  - pagamento: o prazo de "30 dias" era da Lei 8.666 e saiu;
+  - Decreto 11.246/2022 (trata de agentes, não do PNCP);
+  - municípios pequenos (art. 176).
+- **Súmulas do TCU:** os textos atribuídos às Súmulas 177, 222, 253 e 261 não correspondiam a elas e foram substituídos por paráfrases corretas. Acórdãos não conferidos saíram dos modelos de achado.
+- **Ainda a conferir na fonte:** os valores de dispensa de 2026, os incisos X e XII a XVIII do art. 75, os prazos da IN SEGES/ME 77/2022 e a tabela de BDI do Acórdão 2.622/2013. Estão marcados `[conferir]` no arquivo.
 
 ## 5. Verificação feita
 
