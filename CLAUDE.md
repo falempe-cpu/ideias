@@ -42,4 +42,5 @@ Antes de dizer que terminou, use a skill `/verificar`.
 ## Pastas
 
 - `skills-revisadas/`: versões corrigidas das Skills da conta, para subir no claude.ai. O plano está em `skills-revisadas/RELATORIO.md`.
+- `pacotes/`: os 75 zips prontos para upload, com `PASSO-A-PASSO.md`. Tudo junto em `skills-revisadas-pacotes.zip`.
 - `.claude/skills/`: skills deste projeto (`verificar`, `karpathy-guidelines`).
