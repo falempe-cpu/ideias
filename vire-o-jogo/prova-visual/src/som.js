@@ -32,8 +32,7 @@ const sons={
   perfeito(t){madeira(t,1.1);[74,78,81,86].forEach((m,i)=>{const s=t+i*.055;tom(hz(m),s,1.5,.13,{sala:.6});tom(hz(m)*2.76,s,.5,.035,{sala:.5})})},
   falha(t){tom(120,t,.4,.6,{ate:46});sopro(t,.14,.45,700,.7);[0,.07,.13,.21].forEach((d,i)=>sopro(t+d,.05,.2-.03*i,1900-250*i,1.4));tom(hz(53),t+.05,.55,.11,{tipo:'triangle',ate:hz(50),sala:.5})},
   fora(t){tom(135,t,.14,.42,{ate:80});sopro(t,.05,.2,900,.7);sopro(t+.08,.22,.1,1400,.6,'bandpass',500)},
-  corte(t){sopro(t,.5,.13,500,.9,'bandpass',2600);[.0,.09,.18,.27,.36].forEach((d,i)=>{tom(2100+i*160,t+d,.035,.07);sopro(t+d,.02,.2,4200,2)});tom(hz(62),t+.42,1.8,.13,{sala:.7});tom(hz(69),t+.5,1.8,.1,{sala:.7})},
-  tique(t){sopro(t,.012,.05,4600,3);tom(2700,t,.012,.016)}
+  pronto(t){[62,69,74,78,81].forEach((m,i)=>tom(hz(m),t+i*.09,2.2,.12,{sala:.7}))}
 };
 export function tocar(n){registro.push({som:n,t:performance.now()});if(registro.length>400)registro.shift();if(ctx&&ctx.state==='running')sons[n](ctx.currentTime)}
 // Trilha: Ré maior, 76 bpm, piano elétrico suave e baixo

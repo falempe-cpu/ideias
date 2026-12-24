@@ -2,26 +2,29 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Vire o Jogo: prova visual</title>
-<meta name="claude:search" content="Prova visual de um jogo 3D sobre produtividade. A pessoa arrasta blocos de tarefa para uma agenda sobre uma mesa de madeira e abre um relógio em corte para ver as engrenagens. Quebra-cabeça de planejamento do dia, em português, com luz quente de estúdio e som.">
+<meta name="claude:search" content="Prova visual de um jogo 3D sobre produtividade. A pessoa arrasta blocos de tarefa para uma agenda sobre uma mesa de madeira e descobre se o dia aguenta imprevistos. Quebra-cabeça de planejamento do dia, em português, com luz quente de estúdio e som.">
 <style>/*FONTES*/
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden;background:#17110d;color:#f6ecdc;font:500 16px/1.35 Barlow,system-ui,sans-serif}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 canvas.pegando{cursor:grabbing}
 header{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 14px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none;background:linear-gradient(rgba(20,13,9,.78),rgba(20,13,9,.5) 60%,transparent);padding-bottom:22px}
-h1{font-size:18px;font-weight:700;line-height:1.15}
+h1{white-space:nowrap;font-size:18px;font-weight:700;line-height:1.15}
 #conta{font-size:15px;color:#e6d5bb;font-variant-numeric:tabular-nums}
 #conta.cheia{color:#ffb49d}
 .botoes{display:flex;gap:6px;pointer-events:auto}
-button{font:700 15px/1.1 Barlow,system-ui,sans-serif;color:#f6ecdc;background:rgba(35,25,18,.82);border:1px solid rgba(246,236,220,.32);border-radius:8px;min-height:44px;padding:8px 12px;cursor:pointer}
+button{font:700 15px/1.1 Barlow,system-ui,sans-serif;color:#f6ecdc;background:rgba(35,25,18,.82);border:1px solid rgba(246,236,220,.32);border-radius:8px;min-height:44px;padding:8px 12px;cursor:pointer;white-space:nowrap}
+button[aria-pressed=false]{color:#c9b594;text-decoration:line-through}
+#seguro{position:fixed;visibility:hidden;padding-bottom:env(safe-area-inset-bottom)}
 button:hover{background:#4a3626}
 button:focus-visible{outline:3px solid #ffd58a;outline-offset:2px}
 button.forte{background:#f2c879;color:#241810;border-color:#f2c879}
 button.forte:hover{background:#ffdb96}
 #fala{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(620px,calc(100% - 20px));background:rgba(26,18,13,.93);border-radius:12px;padding:11px 14px;display:flex;gap:12px;align-items:center;min-height:70px}
+@media(max-width:480px){#fala{flex-direction:column;align-items:stretch;gap:10px}}
 #fala p{flex:1;text-wrap:pretty}
-#abre{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:20px 20px calc(28px + env(safe-area-inset-bottom));background:linear-gradient(transparent 20%,rgba(16,11,8,.94) 68%)}
-#abre div{max-width:460px;width:100%}
+#abre{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:20px 20px calc(28px + env(safe-area-inset-bottom));background:rgba(16,11,8,.62)}
+#abre div{max-width:500px;width:100%;background:rgba(26,18,13,.95);border-radius:12px;padding:20px}
 #abre h2{font-size:34px;line-height:1.05;font-weight:700;margin-bottom:10px;text-wrap:balance}
 #abre p{margin-bottom:12px;font-size:17px}
 #abre button{width:100%;min-height:52px;font-size:18px}
@@ -30,13 +33,14 @@ button.forte:hover{background:#ffdb96}
 #teclado:focus-within{left:14px;top:110px;display:grid;gap:4px;max-width:250px;z-index:3}
 #erro{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:#17110d;text-align:center}
 </style></head><body>
-<canvas id="cena" aria-label="Mesa do Júnior com a agenda, seis blocos de tarefa e um relógio"></canvas>
+<canvas id="cena" aria-label="Mesa do Júnior com a agenda, seis blocos de tarefa"></canvas>
 <header><div><h1>Quarta-feira</h1><div id="conta">0 de 11 casas</div></div>
-<div class="botoes"><button id="som" aria-pressed="true">Som ligado</button><button id="efeitos" aria-pressed="true">Efeitos: alto</button></div></header>
+<div class="botoes"><button id="som" aria-pressed="true">Som</button><button id="efeitos" aria-pressed="true">Efeitos</button></div></header>
 <div id="teclado" role="group" aria-label="Blocos. Use as setas para escolher o horário e Enter para encaixar."></div>
-<div id="fala" hidden><p role="status" aria-live="polite"></p><button id="relogio">Ver relógio</button></div>
+<div id="fala" hidden><p role="status" aria-live="polite"></p><button class="forte" id="seguir">Continuar</button></div><i id="seguro"></i>
 <div id="abre"><div><h2>Monte o dia do Júnior</h2>
 <p>Arraste os blocos para a agenda. Júnior rende mais de manhã, e imprevistos sempre aparecem: planeje no máximo 11 das 16 casas.</p>
+<p>Comece pela tarefa que mais pede concentração.</p>
 <button class="forte" id="comecar">Começar</button></div></div>
 <div id="erro" hidden><p>Este aparelho não conseguiu abrir o 3D. Tente em outro navegador ou celular.</p></div>
 <script>/*CODIGO*/</script></body></html>

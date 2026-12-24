@@ -7,7 +7,7 @@ export function criarPos(r){
   float dist(vec2 u){float z=texture2D(d,u).x;return near*far/(far-z*(far-near));}
   float coc(vec2 u){return clamp((abs(dist(u)-foco)-faixa)/(faixa*1.6),0.,1.)*abert;}
   void main(){vec3 s=texture2D(c,v).rgb;float w=1.;
-    if(abert>.01){float k=coc(v);float r=0.;for(int i=1;i<28;i++){float f=float(i);r=sqrt(f/28.)*abert;float g=f*2.39996;vec2 o=vec2(cos(g),sin(g))*r;vec2 u=v+o*px;float kk=max(k*.98,0.);float ks=coc(u);float p=smoothstep(r-1.,r+1.,min(max(kk,0.),max(ks,kk*.4)));s+=min(texture2D(c,u).rgb,vec3(6.))*p;w+=p;}}
+    if(abert>.01){float k=coc(v);float r=0.;for(int i=1;i<16;i++){float f=float(i);r=sqrt(f/16.)*abert;float g=f*2.39996;vec2 o=vec2(cos(g),sin(g))*r;vec2 u=v+o*px;float kk=max(k*.98,0.);float ks=coc(u);float p=smoothstep(r-1.,r+1.,min(max(kk,0.),max(ks,kk*.4)));s+=min(texture2D(c,u).rgb,vec3(6.))*p;w+=p;}}
     s/=w;
     float m=length(vel);if(m>.002){vec2 q=(v-pos)*vec2(asp,1.);float mk=1.-smoothstep(raio*.75,raio*1.25,length(q));if(mk>0.){vec3 b=vec3(0.);for(int i=0;i<11;i++)b+=texture2D(c,v+vel*(float(i)/10.-.5)).rgb;s=mix(s,b/11.,mk);}}
     gl_FragColor=vec4(s,1.);}`});

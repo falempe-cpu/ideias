@@ -6,7 +6,7 @@ const rv=(x,y)=>{const X=Math.floor(x),Y=Math.floor(y);let u=x-X,v=y-Y;u=u*u*(3-
 const fb=(x,y,o=4)=>{let s=0,a=.5;for(let i=0;i<o;i++){s+=a*rv(x,y);x*=2.03;y*=2.03;a*=.5}return s/(1-.5**o)};
 function mapas(w,h,fn,rep){const a=tela(w,h),b=tela(w,h),ca=a.getContext('2d'),cb=b.getContext('2d'),A=ca.createImageData(w,h),B=cb.createImageData(w,h);
   for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i+=4){const [r,g,bl,rug,alt]=fn(x/w,y/h);A.data[i]=r;A.data[i+1]=g;A.data[i+2]=bl;B.data[i]=alt*255;B.data[i+1]=rug*255;B.data[i+2]=0;A.data[i+3]=B.data[i+3]=255}
-  ca.putImageData(A,0,0);cb.putImageData(B,0,0);const t=c=>{const x=new T.CanvasTexture(c);x.wrapS=x.wrapT=T.RepeatWrapping;x.anisotropy=8;if(rep)x.repeat.set(...rep);return x};const m=t(a),d=t(b);m.colorSpace=T.SRGBColorSpace;return{map:m,roughnessMap:d,bumpMap:d}}
+  ca.putImageData(A,0,0);cb.putImageData(B,0,0);const t=c=>{const x=new T.CanvasTexture(c);x.wrapS=x.wrapT=T.MirroredRepeatWrapping;x.anisotropy=8;if(rep)x.repeat.set(...rep);return x};const m=t(a),d=t(b);m.colorSpace=T.SRGBColorSpace;return{map:m,roughnessMap:d,bumpMap:d}}
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 function madeira(esc,cl,w,h,fx,fy,rep){return mapas(w,h,(u,v)=>{const q=fb(u*fx*.5,v*fy*.35,3)*2.2;const anel=.5+.5*Math.sin((u*fx+q)*9);const fibra=fb(u*fx*38,v*fy*1.6,3);const poro=Math.max(0,rv(u*fx*90,v*fy*5)-.76)*3;const k=Math.min(1,Math.max(0,anel*.42+fibra*.62-.08));return[...mix(esc,cl,k).map(c=>c*(1-poro*.4)),.42+fibra*.22+poro*.3,.5+fibra*.3-poro*.5]},rep)}
 export const nogueira=()=>new T.MeshPhysicalMaterial({...madeira([44,23,13],[126,76,45],768,768,5,5),bumpScale:1.1,clearcoat:.28,clearcoatRoughness:.38});
@@ -15,7 +15,6 @@ export const couro=()=>new T.MeshPhysicalMaterial({...mapas(384,384,(u,v)=>{cons
 const escova=mapas(256,256,(u,v)=>{const n=fb(u*3,v*130,2);return[255,255,255,.55+n*.6,n]});
 export const latao=(o={})=>new T.MeshPhysicalMaterial({color:0xe0b264,metalness:1,roughness:.34,envMapIntensity:2.4,roughnessMap:escova.roughnessMap,bumpMap:escova.bumpMap,bumpScale:.15,...o});
 export const aco=(o={})=>new T.MeshPhysicalMaterial({color:0xd2d6db,metalness:1,roughness:.24,envMapIntensity:2,...o});
-export const esmalte=()=>new T.MeshPhysicalMaterial({color:0xb3261c,roughness:.38,clearcoat:.7,clearcoatRoughness:.2,side:T.DoubleSide});
 export const louca=()=>new T.MeshPhysicalMaterial({color:0x3a6a78,envMapIntensity:1.6,roughness:.28,clearcoat:.8,clearcoatRoughness:.12,side:T.DoubleSide});
 export const vidro=()=>new T.MeshPhysicalMaterial({color:0xffffff,roughness:.03,transparent:true,opacity:.13,envMapIntensity:2.2,depthWrite:false});
 const texTela=c=>{const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=16;return t};

@@ -4,7 +4,7 @@ const $=i=>document.getElementById(i),LIM=11,PW=3.3,LN=.6,TOPO=.62,PH=TOPO+LN*8+
 const V='verde',A='amarela',R='vermelha',ZON=[V,V,V,V,V,V,A,A,R,R,A,A,A,A,A,A];
 const DEF=[['modulo1','Módulo 1, focado',3,V],['reuniao','Reunião da equipe',2,A],['roteiro','Roteiro da turma',1,V],['modulo2','Adiantar módulo 2',3,null],['relatorio','Relatório semanal',2,V],['emails','E-mails e mensagens',1,A]];
 const hora=i=>{const m=(i<8?480:540)+i*30;return `${m/60|0}h${m%60?'30':''}`};
-let fala=$('fala').firstElementChild;const dizer=t=>{fala.textContent=t};
+let fala=$('fala').firstElementChild;const dizer=(t,bt='Continuar')=>{fala.textContent=t;$('seguir').textContent=bt;$('fala').hidden=false},calar=()=>{$('fala').hidden=true};
 async function comecar(){
   await Promise.all([document.fonts.load('700 40px Barlow'),document.fonts.load('500 40px Barlow')]);
   const cv=$('cena');const r=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});
@@ -37,22 +37,21 @@ async function comecar(){
   const NF=70,fp=new Float32Array(NF*3),fv=[];const fg=new T.BufferGeometry();fg.setAttribute('position',new T.BufferAttribute(fp,3));const fm=new T.PointsMaterial({color:new T.Color(4,2.4,.9),size:.07,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false});const fa=new T.Points(fg,fm);fa.frustumCulled=false;cena.add(fa);let fvida=0;
   const faisca=b=>{if(calmo)return;fvida=1;for(let i=0;i<NF;i++){const l=i%2?1:-1,e=Math.random();const p=b.g.position;fp[i*3]=p.x+(i%4<2?(e-.5)*BW:l*BW/2);fp[i*3+1]=p.y;fp[i*3+2]=p.z+(i%4<2?l*(b.n*LN)/2:(e-.5)*b.n*LN);fv[i]=[(fp[i*3]-p.x)*.7+(Math.random()-.5),1.5+Math.random()*2.2,(fp[i*3+2]-p.z)*.9+(Math.random()-.5)]}};
   // enquadramento
-  const vista={p:new T.Vector3(),q:new T.Vector3()},ini={},perto={};let retrato=true,W=1,H=1,qual=true,manual=false;
+  const vista={p:new T.Vector3(),q:new T.Vector3()},ini={};let retrato=true,W=1,H=1,qual=true,manual=false,teto=2;
   function enquadrar(pts,dir,in4){const alvoP=new T.Vector3(),b=new T.Box3().setFromPoints(pts);b.getCenter(alvoP);let d=20;const c=cam.clone();c.aspect=W/H;c.updateProjectionMatrix();const d0=dir.clone().normalize();
     for(let k=0;k<30;k++){c.position.copy(alvoP).addScaledVector(d0,d);c.lookAt(alvoP);c.updateMatrixWorld();let x0=9,x1=-9,y0=9,y1=-9;for(const p of pts){const v=p.clone().project(c);x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y)}
       const ax=-1+2*in4[3]/W,bx=1-2*in4[1]/W,ay=-1+2*in4[2]/H,by=1-2*in4[0]/H;const e=Math.max((x1-x0)/(bx-ax),(y1-y0)/(by-ay));const hh=Math.tan(cam.fov*Math.PI/360)*d,ex=new T.Vector3().setFromMatrixColumn(c.matrixWorld,0),ey=new T.Vector3().setFromMatrixColumn(c.matrixWorld,1);
       alvoP.addScaledVector(ex,((x0+x1)-(ax+bx))/2*hh*c.aspect*.8).addScaledVector(ey,((y0+y1)-(ay+by))/2*hh*.8);d*=1+(e-1)*.8}
     return{p:alvoP.clone().addScaledVector(d0,d),q:alvoP}}
   const cantos=(x,z,w,h,y=0)=>[[-1,-1],[1,-1],[-1,1],[1,1]].map(([a,b])=>new T.Vector3(x+a*w/2,y,z+b*h/2));
-  function arrumar(){W=innerWidth;H=innerHeight;retrato=W/H<1.05;cam.aspect=W/H;cam.updateProjectionMatrix();const dp=Math.min(devicePixelRatio||1,qual?2:1.25);r.setPixelRatio(dp);r.setSize(W,H,false);pos.tamanho(W*dp|0,H*dp|0,qual);
+  function arrumar(){W=innerWidth;H=innerHeight;retrato=W/H<1.05;cam.aspect=W/H;cam.updateProjectionMatrix();const dp=Math.min(devicePixelRatio||1,teto);r.setPixelRatio(dp);r.setSize(W,H,false);pos.tamanho(W*dp|0,H*dp|0,qual);
     let bx,bz;if(retrato){ag.position.set(0,0,0);bx=0;bz=PH/2+.42;rel.raiz.position.set(0,0,-PH/2-1.35);can.position.set(2.75,0,-PH/2-1.5);lap.position.set(-2.55,0,-PH/2-1);lap.rotation.y=.95}else{ag.position.set(0,0,0);bx=6.7;bz=-1.95;rel.raiz.position.set(-5.2,0,-.9);can.position.set(-6.1,0,2.2);lap.position.set(-4.4,0,2.3);lap.rotation.y=1.15}
     let ac=[bz,bz];blocos.forEach((b,i)=>{const c=i<3?0:1;b.origem.set(bx+(c?1:-1)*(BW/2+.11),.151,ac[c]+(b.n*LN)/2);ac[c]+=b.n*LN+.07;if(b.casa<0&&!b.an&&b!==pego)b.g.position.copy(b.origem);else if(b.casa>=0)b.g.position.copy(casa(b.casa,b.n))});
-    const pts=[...cantos(0,0,LAR+.3,PH+.2),...cantos(bx,bz+1.9,BW*2+.3,3.9)];const o=rel.raiz.position;pts.push(new T.Vector3(o.x-1.5,1.3,o.z),new T.Vector3(o.x+1.4,1.3,o.z),new T.Vector3(o.x,2.35,o.z-.7));
-    Object.assign(ini,enquadrar(pts,retrato?new T.Vector3(0,2.7,1):new T.Vector3(0,1.75,1),[retrato?70:64,8,retrato?116:98,8]));
-    const cr=new T.Vector3(o.x+.25,1.3,o.z);const pr=[-1,1].flatMap(a=>[-1,1].map(b=>cr.clone().add(new T.Vector3(a*1.6+.1,b*1.3,-b*.85))));Object.assign(perto,enquadrar(pr,new T.Vector3(0,1.05,1),[80,12,130,12]));
+    const pts=[...cantos(0,0,LAR+.3,PH+.2),...cantos(bx,bz+1.9,BW*2+.3,3.9)];const o=rel.raiz.position;if(!retrato)pts.push(new T.Vector3(o.x-1.5,1.3,o.z),new T.Vector3(o.x+1.4,1.3,o.z),new T.Vector3(o.x,2.35,o.z-.7));else pts.push(new T.Vector3(0,0,-PH/2-.9));const topo=document.querySelector('header').offsetHeight-14,pe=$('seguro').offsetHeight+14;
+    Object.assign(ini,enquadrar(pts,retrato?new T.Vector3(0,2.7,1):new T.Vector3(0,1.75,1),[topo,8,pe,8]));
     if(!vista.ok){vista.p.copy(ini.p);vista.q.copy(ini.q);vista.ok=1}}
   // regras
-  let pego=null,abrir=0,abAlvo=0,verRel=false,feito=false,tremor=0,brilho=0,sel=null,jogando=false;
+  let pego=null,feito=false,tremor=0,brilho=0,jogando=false;
   const total=()=>blocos.reduce((s,b)=>s+(b.casa>=0?b.n:0),0);
   const livre=(i,n,b)=>{if(i<0||i>15||(i<8&&i+n>8)||i+n>16)return false;return !blocos.some(o=>o!==b&&o.casa>=0&&i<o.casa+o.n&&o.casa<i+n)};
   function casaDe(p,n){const lx=p.x-ag.position.x,lz=p.z-ag.position.z;for(let c=0;c<2;c++)if(Math.abs(lx-pagX[c])<PW/2+.03){const l=Math.round((lz+PH/2-TOPO)/LN-n/2);if(l>=-1&&l<=9-n)return c*8+Math.min(8-n,Math.max(0,l))}return -1}
@@ -69,16 +68,18 @@ async function comecar(){
       if(todos){S.tocar('perfeito');brilho=1;faisca(b);dizer(b.z===V?`Encaixe perfeito. Tarefa que pede concentração, no melhor horário do Júnior.`:`Encaixe perfeito. Esta tarefa cabe bem na energia média.`)}
       else{S.tocar('encaixe');dizer(!b.z?'Coube, mas adiantar o módulo 2 pode tirar o lugar do que vence nesta semana.':zs.includes(R)?'Coube, mas Júnior está sem energia nesse horário.':b.z===V?'Coube, mas esta tarefa pede concentração. Júnior rende mais das 8h às 11h.':'Coube, mas ocupou o melhor horário do Júnior com uma tarefa mais leve.')}
       conta();conferir()});return est?'falha':'ok'}
-  function conferir(){const ok=blocos.every(b=>b.z?b.casa>=0&&ZON.slice(b.casa,b.casa+b.n).every(z=>z===b.z):b.casa<0);if(ok&&!feito){feito=true;setTimeout(()=>{verRelogio(true);dizer('Agenda pronta: 9 casas planejadas e 7 livres para o que aparecer. Você dominou o tempo.')},calmo?300:1100)}}
-  function verRelogio(v){if(v===verRel)return;verRel=v;abAlvo=v?1:0;S.tocar('corte');$('relogio').textContent=v?'Voltar à agenda':'Ver relógio';if(v)dizer('Por dentro, cada engrenagem depende da outra. A agenda também.');else dizer(feito?'Agenda pronta. Você ainda pode mover os blocos.':'Arraste um bloco para a agenda.')}
+  const bom=b=>b.z?b.casa>=0&&ZON.slice(b.casa,b.casa+b.n).every(z=>z===b.z):b.casa<0;
+  function conferir(){if(blocos.some(b=>b.z?b.casa<0:b.casa>=0))return;const fora=blocos.filter(b=>!bom(b));
+    if(fora.length){dizer(`Tudo coube, mas ${fora.length>1?'estas tarefas rendem':'esta tarefa rende'} mais em outro horário: ${fora.map(b=>b.nome.replace(', focado','')).join(', ')}. Tente trocar.`);return}
+    feito=true;S.tocar('pronto');dizer('Agenda pronta: 9 casas planejadas e 7 livres para o que aparecer. O dia do Júnior aguenta imprevistos.','Jogar de novo')}
+  function seguir(){calar();if(feito){feito=false;for(const b of blocos)if(b.casa>=0){b.casa=-1;voltar(b)}conta()}}
   // toque e mouse
   const raio=new T.Raycaster(),pl=new T.Plane(new T.Vector3(0,1,0),-1),m2=new T.Vector2(),ponto=new T.Vector3(),desl=new T.Vector3(),meta=new T.Vector3();let ini0=null;
   const mira=e=>{m2.set(e.clientX/W*2-1,1-e.clientY/H*2);raio.setFromCamera(m2,cam)};
   function pegar(b,x,z){pego=b;b.an=null;b.antes=b.casa;b.casa=-1;meta.copy(b.g.position);meta.y=.85;S.tocar('pegar');conta();cv.classList.add('pegando')}
-  cv.addEventListener('pointerdown',e=>{if(!jogando||pego)return;mira(e);const o=raio.intersectObjects([...blocos.map(b=>b.g),rel.raiz],true)[0];
-    if(verRel){verRelogio(false);return}
-    if(!o)return;let x=o.object;while(x.parent&&x.parent!==cena)x=x.parent;if(x===rel.raiz){verRelogio(true);return}const b=blocos.find(b=>b.g===x);
-    if(sel&&!b){return}if(b){pl.constant=-o.point.y;raio.ray.intersectPlane(pl,ponto);desl.copy(b.g.position).sub(ponto);desl.y=0;if(e.pointerType==='touch')desl.z-=.35;cv.setPointerCapture(e.pointerId);ini0=[e.clientX,e.clientY];pegar(b);pl.constant=-.6}});
+  cv.addEventListener('pointerdown',e=>{if(!jogando||pego)return;mira(e);const o=raio.intersectObjects(blocos.map(b=>b.g),true)[0];
+    if(!o)return;let x=o.object;while(x.parent&&x.parent!==cena)x=x.parent;const b=blocos.find(b=>b.g===x);
+    if(b){feito=false;calar();pl.constant=-o.point.y;raio.ray.intersectPlane(pl,ponto);desl.copy(b.g.position).sub(ponto);desl.y=0;if(e.pointerType==='touch')desl.z-=.35;cv.setPointerCapture(e.pointerId);ini0=[e.clientX,e.clientY];pegar(b);pl.constant=-.6}});
   cv.addEventListener('pointermove',e=>{if(!pego)return;mira(e);if(raio.ray.intersectPlane(pl,ponto)){meta.x=ponto.x+desl.x;meta.z=ponto.z+desl.z}});
   const larga=e=>{if(!pego)return;const b=pego;pego=null;alvo.visible=false;cv.classList.remove('pegando');
     b.g.position.x=meta.x;b.g.position.z=meta.z;
@@ -89,32 +90,33 @@ async function comecar(){
     const mostra=()=>{alvo.visible=true;alvo.scale.set(BW,1,n*LN);alvo.position.copy(casa(i,n));alvo.position.y=.2};
     bt.onfocus=mostra;bt.onblur=()=>alvo.visible=false;bt.onkeydown=e=>{const d={ArrowDown:1,ArrowUp:-1,ArrowRight:8,ArrowLeft:-8}[e.key];if(!d)return;e.preventDefault();let j=i;do j+=d;while(j>=0&&j<16&&j<8&&j+n>8);if(j>=0&&j+n<=16)i=j;rot();mostra()};
     bt.onclick=()=>{if(jogando&&!b.an&&!pego)soltar(b,i)};$('teclado').append(bt)});
-  $('comecar').onclick=()=>{S.iniciar();jogando=true;$('abre').hidden=true;$('fala').hidden=false;dizer('Comece pela tarefa que mais pede concentração. Em que horário ela fica melhor?')};
-  $('relogio').onclick=()=>verRelogio(!verRel);
-  let som=true;$('som').onclick=()=>{som=!som;S.alternar(som);$('som').textContent=som?'Som ligado':'Som desligado';$('som').setAttribute('aria-pressed',som)};
-  const efeitos=v=>{qual=v;arrumar();$('efeitos').textContent=v?'Efeitos: alto':'Efeitos: leve';$('efeitos').setAttribute('aria-pressed',v)};$('efeitos').onclick=()=>{manual=true;efeitos(!qual)};
+  $('comecar').onclick=()=>{S.iniciar();jogando=true;$('abre').hidden=true;};
+  $('seguir').onclick=seguir;
+  let som=true;$('som').onclick=()=>{som=!som;S.alternar(som);$('som').setAttribute('aria-pressed',som)};
+  const efeitos=v=>{qual=v;arrumar();$('efeitos').setAttribute('aria-pressed',v)};$('efeitos').onclick=()=>{manual=true;if(!qual)teto=2;efeitos(!qual)};
   addEventListener('resize',arrumar);document.addEventListener('visibilitychange',()=>S.pausar(document.hidden));cv.addEventListener('webglcontextlost',e=>{e.preventDefault();$('erro').hidden=false});cv.addEventListener('webglcontextrestored',()=>$('erro').hidden=true);
   arrumar();
   // laço
   let ant=performance.now(),tt=0,quad=0,soma=0,lentos=0;const v3=new T.Vector3(),velS=new T.Vector2(),ps0=new T.Vector2();let ativo0=null;
   function quadro(agora){requestAnimationFrame(quadro);const real=(agora-ant)/1000,dt=Math.min(.05,real);ant=agora;tt+=dt;const seg=k=>1-Math.exp(-k*dt);
-    if(!manual&&qual&&!document.hidden&&real<1){soma+=real;if(++quad===45){lentos=soma/45>.034?lentos+1:0;quad=soma=0;if(lentos>1)efeitos(false)}}
+    // se o aparelho não acompanha, baixa primeiro a nitidez e só depois os efeitos
+    if(jogando&&!manual&&qual&&!document.hidden&&real<.5&&tt>4){soma+=real;if(++quad===60){lentos=soma/60>.042?lentos+1:0;quad=soma=0;if(lentos>1){lentos=0;if(teto>1.6){teto=1.6;arrumar()}else efeitos(false)}}}
     let ativo=pego;
     if(pego){const b=pego,p=b.g.position,ax=p.x,az=p.z;p.lerp(meta,seg(calmo?40:24));const vx=(p.x-ax)/Math.max(dt,.001),vz=(p.z-az)/Math.max(dt,.001);if(!calmo){b.g.rotation.z+=(T.MathUtils.clamp(-vx*.018,-.28,.28)-b.g.rotation.z)*seg(12);b.g.rotation.x+=(T.MathUtils.clamp(vz*.018,-.28,.28)-b.g.rotation.x)*seg(12)}
       const i=casaDe(meta,b.n),ok=i>=0&&livre(i,b.n,b);alvo.visible=i>=0;if(i>=0){alvo.scale.set(BW,1,b.n*LN);alvo.position.copy(casa(i,b.n));alvo.position.y=.19;alvo.material.color.set(ok?0xffe2a0:0xa83a28)}}
     for(const b of blocos)if(b.an){const a=b.an;ativo=ativo||b;a.t=Math.min(1,a.t+dt/a.dur);const e=a.arco?a.t*a.t*(3-2*a.t):a.t*a.t;b.g.position.lerpVectors(a.de,a.para,e);b.g.position.y+=Math.sin(Math.PI*a.t)*a.arco;b.g.rotation.x=a.rx*(1-e)+(calmo?0:a.giro*e);b.g.rotation.z=a.rz*(1-e);if(a.t>=1){b.g.rotation.set(0,0,0);b.an=null;a.fim&&a.fim()}}
-    abrir+=(abAlvo-abrir)*seg(calmo?30:3.2);rel.atualizar(tt,abrir,()=>{if(verRel)S.tocar('tique')});
-    const d=verRel?perto:ini,k=seg(calmo?60:3);vista.p.lerp(d.p,k);vista.q.lerp(d.q,k);cam.position.copy(vista.p);
+    rel.atualizar(tt);
+    const d=ini,k=seg(calmo?60:3);vista.p.lerp(d.p,k);vista.q.lerp(d.q,k);cam.position.copy(vista.p);
     if(!calmo){cam.position.x+=Math.sin(tt*.35)*.09;cam.position.y+=Math.sin(tt*.27)*.05;if(tremor>0){cam.position.x+=Math.sin(tt*70)*.05*tremor;tremor=Math.max(0,tremor-dt*3)}}cam.lookAt(vista.q);cam.updateMatrixWorld();
     if(fvida>0){fvida=Math.max(0,fvida-dt*1.5);for(let i=0;i<NF;i++){fv[i][1]-=6*dt;for(let j=0;j<3;j++)fp[i*3+j]+=fv[i][j]*dt;if(fp[i*3+1]<.05)fp[i*3+1]=.05}fg.attributes.position.needsUpdate=true}fm.opacity=fvida;
     brilho=Math.max(0,brilho-dt*1.4);
     // foco e desfoque
-    const L=pos.lente,dist=v3.copy(verRel?rel.raiz.position:ag.position).setY(verRel?1.4:.2).sub(cam.position).dot(cam.getWorldDirection(new T.Vector3()));L.foco.value+=(dist-L.foco.value)*seg(5);const rl=abrir;L.faixa.value=T.MathUtils.lerp(retrato?2.3:2.2,.75,rl);L.abert.value=T.MathUtils.lerp(5,13,rl)*r.getPixelRatio()/2*1.2;
+    const L=pos.lente,dist=v3.copy(ag.position).setY(.2).sub(cam.position).dot(cam.getWorldDirection(new T.Vector3()));L.foco.value+=(dist-L.foco.value)*seg(5);L.faixa.value=1.9;L.abert.value=6*r.getPixelRatio()/2*1.2;
     L.vel.value.set(0,0);if(ativo){v3.copy(ativo.g.position).project(cam);const sx=v3.x*.5+.5,sy=v3.y*.5+.5;if(ativo===ativo0&&!calmo){velS.set(sx-ps0.x,sy-ps0.y).multiplyScalar(.6*Math.min(2,.0167/Math.max(dt,.004)));if(velS.length()>.09)velS.setLength(.09);L.vel.value.copy(velS)}ps0.set(sx,sy);L.pos.value.copy(ps0);L.raio.value=(BW*.62)/(2*Math.tan(cam.fov*Math.PI/360)*Math.abs(dist))}ativo0=ativo;
     pos.fim.flare.value=(calmo?.3:.42+brilho*.7)*(retrato?.55:1);pos.fim.sol.value.set(retrato?.04:.12,1.0+Math.sin(tt*.3)*.006);pos.fim.t.value=calmo?0:tt%10;pos.fim.fx.value=1;
     if(window.__jogo.desenhar)pos.render(cena,cam);else cena.updateMatrixWorld()}
   requestAnimationFrame(quadro);
-  window.__jogo={desenhar:true,sons:S.registro,blocos,total,ponto(o){v3.copy(o).project(cam);return[(v3.x+1)*W/2,(1-v3.y)*H/2]},deBloco(id){return this.ponto(blocos.find(b=>b.id===id).g.position.clone())},deCasa(i,n){return this.ponto(casa(i,n))},ocupado:()=>!!pego||blocos.some(b=>b.an),estado:()=>({abrir,verRel,feito,qual}),forcar(v){manual=true;efeitos(v)}};
+  window.__jogo={desenhar:true,sons:S.registro,blocos,total,ponto(o){v3.copy(o).project(cam);return[(v3.x+1)*W/2,(1-v3.y)*H/2]},deBloco(id){return this.ponto(blocos.find(b=>b.id===id).g.position.clone())},deCasa(i,n){return this.ponto(casa(i,n))},ocupado:()=>!!pego||blocos.some(b=>b.an),estado:()=>({feito,qual,teto}),forcar(v){manual=true;efeitos(v)}};
 }
 const lat=M.latao();
 comecar().catch(e=>{console.error(e);$('erro').hidden=false});

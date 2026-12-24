@@ -332,9 +332,9 @@ Não valem pontos; abrem uma curiosidade do livro.
 ## 12. Visual, acesso e tecnologia
 
 - **Visual próprio:** a mesa de trabalho do Júnior em 3D, com luz de estúdio e materiais realistas. Sem mascote e sem mapa de ilhas. Os personagens aparecem em retratos.
-- **Objetos em corte:** bússola (prioridades), bateria (energia), relógio (tempo) e lente (foco). Cada um se abre quando o jogador domina o componente.
 - **Som:** trilha e efeitos próprios para encaixe, acerto perfeito, falha e bloco fora do alvo.
-- **Prova visual:** pasta `prova-visual`, com o desafio 3.2 e o relógio.
+- **Mensagens:** aparecem após cada jogada e fecham no botão Continuar. Com a caixa fechada, nada cobre os blocos.
+- **Prova visual:** pasta `prova-visual`, com o desafio 3.2.
 - **Acessibilidade:** tema escuro, cores sempre acompanhadas de rótulo, texto ajustável, leitura por voz, uso por teclado e alternativa ao arrastar.
 - **Tecnologia:** um arquivo HTML, sem instalação nem cadastro, com progresso salvo no aparelho.
 
