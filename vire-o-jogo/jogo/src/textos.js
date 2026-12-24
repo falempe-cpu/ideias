@@ -1,7 +1,7 @@
 // Conteúdo da segunda-feira. Páginas do livro entre parênteses nos comentários.
 export const LIVRO='https://www.fabiovargassouza.com.br/vire-o-jogo/';
 export const ANTES=['Renegociar com o fornecedor','Fechar o módulo 1','Confirmar os instrutores','Relatório semanal','Reservar a sala'];
-export const DIAS=[null,'Segunda-feira','Terça-feira'];
+export const DIAS=[null,'Segunda-feira','Terça-feira','Quarta-feira'];
 export const DEPOIS=['Relatório semanal','Levantamento da Juliana','Renegociar com o fornecedor','Avançar no módulo 1','Confirmar os instrutores'];
 export const ABERTURA=[ // p. 11-12
  'São 18h de segunda-feira. Júnior coordena um projeto de capacitação e tinha planejado cinco ações para hoje.',
@@ -61,3 +61,35 @@ export const SITUACOES=[
  ['Duas chefias que dão ordens contrárias','cronico','Enquanto ninguém resolver, ele se repete toda semana.','Isso acontece uma vez ou toda semana?'],
  ['Véspera de uma prova','agudo','Tem data para acabar e pode até ajudar a render.','O que acontece com esse estresse depois da prova?']];
 export const FEITO_TERCA=['Horário nobre: 15h às 18h','Pausa longe das telas','Cochilo de 25 minutos','Noite na regra 3-2-1','Estresse crônico na mira'];
+
+/* ---------- quarta: tempo ---------- */
+export const LISTA_RUIM=['Responder ao grupo','Reenviar o link da sala','Assinar a lista de ontem','Trocar a data do convite','Mandar as fotos para Davi','Cobrar os crachás','Refazer o cartaz','Ligar para o suporte','Imprimir 30 apostilas','Corrigir um certificado','Achar outro projetor','Fechar a planilha de hoje'];
+export const ABRE_QUARTA=[
+ 'Quarta-feira, 8h20. Júnior acabou de escrever a lista do dia: doze itens.',
+ 'Ele começa pelos mais fáceis. Às 11h, já riscou cinco. Nenhum fez o projeto andar.',
+ 'Falta tempo ou falta plano? Volte com ele para as 8h20.'];
+export const ERROS=['Doze itens em um dia','Começa pelo mais fácil','Só tem urgências','Itens sem horário','Foi feita hoje, às 8h20']; // p. 86-88
+export const CONSERTOS=[['calendario','Levar para o calendário'],['numerar','Numerar por prioridade'],['duas','Lista geral para tudo, diária com 3'],['vespera','Fazer na noite anterior'],['importante','Incluir o que é importante']],CONSERTO_CERTO=['duas','numerar','importante','calendario','vespera'];
+const V='verde',A='amarela',R='vermelha';
+export const CASAS=[V,V,V,V,V,V,A,A,R,R,A,A,A,A,A,A],LIMITE=11; // p. 31, 45 e 95
+export const BLOCOS=[['modulo1','Módulo 1, focado',3,V],['reuniao','Reunião da equipe',2,A],['roteiro','Roteiro da turma',1,V],['modulo2','Adiantar módulo 2',3,null],['relatorio','Relatório semanal',2,V],['emails','E-mails e mensagens',1,A]];
+export const SOBRAS={instrutores:['instrutores','Cobrar os instrutores',1,A],davi:['davi','Apresentação do Davi',2,A]};
+export const IMPREVISTOS=[['Juliana precisa de números para a diretoria',3],['A sala da turma ficou sem projetor',2]];
+export const PARAR=[ // p. 90-92
+ ['Acabaram os 30 minutos que Júnior reservou para os e-mails. Restam seis mensagens comuns.',[['Parar. Elas ficam para o próximo horário de e-mails',1,'Aqui manda o relógio. Sem um limite, o e-mail se espalha e ocupa o dia todo.'],['Continuar até zerar a caixa de entrada',0,'São mensagens comuns. Se o tempo não mandar, os e-mails tomam o lugar das prioridades.']]],
+ ['O tempo do bloco focado acabou. Falta uma página para fechar a parte do módulo que era a meta de hoje.',[['Parar. O tempo acabou, e a página fica para outro dia',0,'Aqui o combinado era outro: terminar aquela parte. Falta pouco, e a meta é importante.'],['Fazer uma pausa e abrir outro bloco para terminar',1,'Aqui manda a meta. Ele recupera a energia, abre mais um bloco e conclui.']]]];
+export const CAIXAS=[['agora','Resolver agora','Leva menos de 5 minutos','#2f6b3a'],['delegar','Delegar','Outra pessoa pode fazer','#1f5563'],['agendar','Sinalizar e agendar','Só ele faz, e demora','#80600f'],['decidir','Decidir hoje','Já foi aberto antes','#8a5312'],['apagar','Apagar','Não pede nada','#55504a']]; // p. 62-63
+export const EMAILS=[
+ ['Confirmar presença na reunião de sexta','agora','Leva um minuto. Responder já é mais rápido do que voltar depois.','Quanto tempo leva essa resposta?'],
+ ['Parecer que só Júnior pode dar: 40 minutos','agendar','Só ele pode dar, e demora. Marca como importante e reserva um horário.','Outra pessoa pode fazer? E dá para fazer em cinco minutos?'],
+ ['Promoção de material de escritório','apagar','Não pede decisão nem resposta. Apagar também resolve.','O que acontece se ele nunca responder?'],
+ ['Enviar a lista de inscritos, que está com a assistente','delegar','A assistente já tem a lista. Júnior só encaminha.','Quem já tem essa informação na mão?'],
+ ['Convite que Júnior já abriu duas vezes e deixou para depois','decidir','Duas vezes é o limite. Agora ele responde ou apaga.','Vale abrir este e-mail pela terceira vez sem resolver?']];
+export const METRICA=[ // p. 89
+ ['Na sexta eu aviso se as 12 páginas do módulo ficaram prontas ou se vou precisar de mais prazo.',0,'Isso mostra só o resultado, e no fim. Se algo atrasar, já será tarde para corrigir.'],
+ ['Vou escrever 4 páginas por dia, de hoje até sexta. No fim de cada dia, você vê se estou no ritmo.',1,'São 12 páginas em três dias. Contar 4 por dia mostra, desde hoje, se ele está na direção certa.'],
+ ['Vou trabalhar no módulo todos os dias até sexta e conto para você como as coisas estão andando.',0,'Trabalhar todo dia é bom, mas não mostra se o ritmo basta para terminar na sexta.']];
+export const FEITO_QUARTA=['Lista curta, feita na véspera','Agenda com folga','E-mails com hora para acabar','Caixa de entrada resolvida','Meta de 4 páginas por dia'];
+
+export const CONVITE=[null,['Prioridade é só o começo','O livro completa o ciclo: energia para render, tempo com folga e foco para terminar o que importa.'],['Você já tem metade do ciclo','Prioridade e energia já estão na mesa. O livro completa com tempo e foco.'],['Falta uma peça do ciclo','Prioridade, energia e tempo já estão na mesa. O livro completa com o foco.']];
+export const SEGREDOS={sapo:'Você achou o sapo. Se houver dois para comer, comece pelo mais feio e mais gordo.',semaforo:'Você achou o semáforo. Verde, amarela e vermelha: são as três zonas de energia do dia.',ampulheta:'Você achou a ampulheta. Pela Lei de Parkinson, o trabalho cresce até ocupar todo o tempo que você dá a ele.'};

@@ -348,6 +348,6 @@ Não valem pontos; abrem uma curiosidade do livro.
 
 ## 14. Pendências
 
-- Construir de quarta a sexta e o roteiro do instrutor.
+- Construir a quinta, a sexta e o roteiro do instrutor. Segunda, terça e quarta estão prontas em `jogo/`.
 - Fábio Vargas Souza valida o conteúdo, como autor.
 - Duração e dificuldade só se confirmam no piloto.
