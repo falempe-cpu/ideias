@@ -335,7 +335,8 @@ Não valem pontos; abrem uma curiosidade do livro.
 - **Som:** trilha e efeitos próprios para encaixe, acerto perfeito, falha e bloco fora do alvo.
 - **Mensagens:** aparecem após cada jogada e fecham no botão Continuar. Com a caixa fechada, nada cobre os blocos.
 - **Prova visual:** pasta `prova-visual`, com o desafio 3.2.
-- **Jogo:** pasta `jogo`, com a porta do leitor (abertura, segunda-feira, plano do amanhã e convite). Os textos ficam em `src/textos.js`. O segredo do sapo já funciona. O resultado da segunda usa as mesmas faixas, sobre 15 pontos.
+- **Abertura:** o livro *Vire o Jogo* fica na mesa, com a capa original. Ao toque, ele abre e mostra a segunda-feira do Júnior. A capa volta no convite final.
+- **Jogo:** pasta `jogo`, com segunda, terça, plano do amanhã e convite. Os textos ficam em `src/textos.js`. O sapo e o semáforo já abrem suas curiosidades. Cada dia pronto mostra o resultado sobre 15 pontos. O botão "Escolher o dia" serve a aulas e palestras.
 - **Acessibilidade:** tema escuro, cores sempre acompanhadas de rótulo, texto ajustável, leitura por voz, uso por teclado e alternativa ao arrastar.
 - **Tecnologia:** um arquivo HTML, sem instalação nem cadastro, com progresso salvo no aparelho.
 
@@ -347,6 +348,6 @@ Não valem pontos; abrem uma curiosidade do livro.
 
 ## 14. Pendências
 
-- Construir de terça a sexta e o roteiro do instrutor.
+- Construir de quarta a sexta e o roteiro do instrutor.
 - Fábio Vargas Souza valida o conteúdo, como autor.
 - Duração e dificuldade só se confirmam no piloto.

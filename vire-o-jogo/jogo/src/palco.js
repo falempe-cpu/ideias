@@ -1,6 +1,6 @@
 // Mesa em 3D, câmera, luz e arrasto. Não conhece as regras do jogo.
 import * as T from 'three';import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import * as M from './materiais.js';import {criarRelogio} from './relogio.js';import {criarPos} from './pos.js';import * as S from './som.js';
+import * as M from './materiais.js';import {criarRelogio} from './relogio.js';import {criarPos} from './pos.js';import * as S from './som.js';import CAPA from './arte/capa.webp';
 export const calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const YT=.13,YP=.29; // altura do papel e da peça encaixada
 export function criarPalco(cv){
@@ -23,10 +23,23 @@ export function criarPalco(cv){
     for(const s of[-1,1]){b(v,s*.27,.82,.34,.17,.17,.16);b(am,s*.29,.84,.42,.115,.115,.1);b(pr,s*.295,.85,.495,.075,.038,.035);b(v,s*.52,.27,-.2,.2,.27,.4,0,s*.35);b(v,s*.6,.06,.2,.2,.06,.27,0,s*.5);b(v,s*.34,.2,.42,.1,.22,.12,s*.2);b(v,s*.4,.05,.6,.15,.05,.16);b(pr,s*.08,.66,.655,.016,.012,.012);for(let i=0;i<3;i++)b(v,s*(.3+i*.1),.045,.74,.04,.04,.05)}
     const bo=add(new T.TorusGeometry(.4,.014,8,40,Math.PI),pr,0,.53,.3,g);bo.rotation.set(Math.PI/2-.1,0,0);bo.scale.set(1.12,.95,1);for(const[x,y,z]of[[.2,.74,-.2],[-.15,.78,-.05],[-.3,.66,-.3],[.05,.73,-.4]])b(v,x,y,z,.05,.035,.05);cena.add(g);return g})();
   const pecaSapo={id:'sapo',g:sapo,w:1.3,h:1.3,origem:new T.Vector3(),alvo:-1,an:null,solta:true,base:0};
+  // semáforo das três zonas de energia (terça)
+  const semaforo=(()=>{const g=new T.Group(),pt=new T.MeshPhysicalMaterial({color:0x1b1f22,metalness:.5,roughness:.35,clearcoat:.8});add(new T.CylinderGeometry(.42,.5,.12,40),pt,0,.06,0,g);add(new T.CylinderGeometry(.07,.07,.5,20),latao,0,.35,0,g);const cx=new T.Group();cx.position.set(0,1.25,0);cx.rotation.x=-.55;g.add(cx);add(new RoundedBoxGeometry(.62,1.55,.4,5,.1),pt,0,0,0,cx);[[0xd8362a,.48],[0xf0b429,0],[0x3fae54,-.48]].forEach(([c,y])=>{const l=add(new T.SphereGeometry(.18,28,20),new T.MeshPhysicalMaterial({color:c,emissive:c,emissiveIntensity:.55,roughness:.15,clearcoat:1}),0,y,.17,cx);l.scale.z=.6;const v=add(new T.CylinderGeometry(.22,.22,.18,28,1,true,0,Math.PI),pt,0,y,.27,cx);v.material=pt;v.rotation.set(Math.PI/2,Math.PI/2,0,'XYZ')});g.visible=false;cena.add(g);return g})();
+  // o livro: capa com dobradiça na lombada
+  const texCapa=new T.TextureLoader().load(CAPA);texCapa.colorSpace=T.SRGBColorSpace;texCapa.anisotropy=8;
+  let livroObj=null;const texPag=M.paginas();
+  function livro(tex,aberto=false){const W=4,H=6,E=.62,g=new T.Group(),bco=new T.MeshPhysicalMaterial({color:0xe6e4df,roughness:.45,clearcoat:.4}),frente=new T.MeshPhysicalMaterial({map:texCapa,color:0xf0f0f0,roughness:.6,clearcoat:.15,clearcoatRoughness:.4});
+    add(new T.BoxGeometry(W,.05,H),bco,0,.025,0,g);add(new T.BoxGeometry(.05,E,H),bco,-W/2+.025,E/2,0,g);const lado=new T.MeshPhysicalMaterial({map:texPag,roughness:.9});add(new T.BoxGeometry(W-.12,E-.1,H-.12),lado,.01,E/2,0,g);
+    const pag=add(new T.PlaneGeometry(W-.14,H-.14).rotateX(-Math.PI/2),new T.MeshPhysicalMaterial({map:tex,roughness:.85}),.01,E-.045,0,g);pag.castShadow=false;
+    const dob=new T.Group();dob.position.set(-W/2,E-.02,0);g.add(dob);add(new T.BoxGeometry(W,.05,H),bco,W/2,0,0,dob);const f=add(new T.PlaneGeometry(W,H).rotateX(-Math.PI/2),frente,W/2,.0265,0,dob);f.castShadow=false;
+    const gira=k=>{dob.rotation.z=(Math.PI+.14)*k};gira(aberto?1:0);g.position.set(0,0,3.1);grupo.add(g);livroObj={g,gira,trocar(t){pag.material.map.dispose();pag.material.map=t;pag.material.needsUpdate=true}};return livroObj}
+  let relMovel=rel;
+  function despertador(x,z,esc){const o=criarRelogio();o.raiz.position.set(x,0,z);o.raiz.scale.setScalar(esc);grupo.add(o.raiz);rel.raiz.visible=false;relMovel=o;return o}
+  function bloco(texto,cor,w,alt,h,x,z){const g=new T.Group();add(new RoundedBoxGeometry(w,alt,h,3,.04),new T.MeshPhysicalMaterial({color:cor,roughness:.5,clearcoat:.5}),0,alt/2,0,g);const t=add(new T.PlaneGeometry(w-.04,h-.04).rotateX(-Math.PI/2),new T.MeshPhysicalMaterial({map:M.rotulo(texto,'',w-.04,h-.04),transparent:true,polygonOffset:true,polygonOffsetFactor:-2}),0,alt+.003,0,g);t.castShadow=false;g.position.set(x,YT,z);grupo.add(g)}
   // peças e alvos da fase
   let pecas=[],alvos=[],extras=[],grupo=new T.Group();cena.add(grupo);
-  const descarta=o=>o.traverse(m=>{if(m.isMesh){m.geometry.dispose();for(const x of[].concat(m.material))if(![latao,bordo,couro].includes(x)){x.map?.dispose();x.dispose()}}});
-  function limpar(){descarta(grupo);cena.remove(grupo);grupo=new T.Group();cena.add(grupo);pecas=[];alvos=[];extras=[];pecaSapo.an=null;pecaSapo.alvo=-1;pecaSapo.g.scale.setScalar(1)}
+  const descarta=o=>o.traverse(m=>{if(m.isMesh){m.geometry.dispose();for(const x of[].concat(m.material))if(![latao,bordo,couro].includes(x)){if(x.map!==texCapa&&x.map!==texPag)x.map?.dispose();x.dispose()}}});
+  function limpar(){descarta(grupo);cena.remove(grupo);grupo=new T.Group();cena.add(grupo);pecas=[];alvos=[];extras=[];livroObj=null;relMovel=rel;rel.raiz.visible=true;pecaSapo.an=null;pecaSapo.alvo=-1;pecaSapo.g.scale.setScalar(1)}
   function peca(id,texto,sub,w,h){const g=new T.Group();add(new RoundedBoxGeometry(w,.3,h,4,.05),bordo,0,0,0,g);const t=add(new T.PlaneGeometry(w-.14,h-.06).rotateX(-Math.PI/2),new T.MeshPhysicalMaterial({map:M.rotulo(texto,sub,w-.14,h-.06),transparent:true,roughness:.6,polygonOffset:true,polygonOffsetFactor:-2}),0,.153,0,g);t.castShadow=false;for(const s of[-1,1])add(new T.BoxGeometry(.05,.306,h-.09),latao,s*(w/2-.03),0,0,g);
     grupo.add(g);const p={id,texto,g,w,h,origem:new T.Vector3(),alvo:-1,an:null,solta:true,base:.151};pecas.push(p);return p}
   function folha(w,h,tex,x,z){const g=new T.Group();add(new RoundedBoxGeometry(w+.24,.08,h+.24,4,.035),couro,0,.04,0,g);const f=add(new T.PlaneGeometry(w,h).rotateX(-Math.PI/2),new T.MeshPhysicalMaterial({map:tex,roughness:.8}),0,YT-.045,0,g);f.castShadow=false;for(const s of[-1,1]){add(new T.BoxGeometry(w+.1,.05,.045),latao,0,.1,s*(h/2+.02),g);add(new T.BoxGeometry(.045,.05,h+.1),latao,s*(w/2+.02),.1,0,g)}g.position.set(x,0,z);grupo.add(g);const o={g,w,h,trocar(t){f.material.map.dispose();f.material.map=t;f.material.needsUpdate=true}};extras.push(o);return o}
@@ -46,7 +59,7 @@ export function criarPalco(cv){
   // dispor(retrato) posiciona a fase e devolve o retângulo útil [x0,x1,z0,z1]
   function reenquadrar(){const[x0,x1,z0,z1]=dispor(retrato);
     if(retrato){rel.raiz.position.set(0,0,z0-1.35);can.position.set(2.65,0,z0-1.5);pecaSapo.casa=[-2.55,z0-1.05,.45]}else{rel.raiz.position.set(x0-1.8,0,z0+1.6);can.position.set(x0-2.7,0,z0+4.7);pecaSapo.casa=[x0-1.2,z0+4.2,.35]}
-    if(!pecaSapo.emJogo){sapo.position.set(pecaSapo.casa[0],0,pecaSapo.casa[1]);sapo.rotation.y=pecaSapo.casa[2]}
+    semaforo.position.set(pecaSapo.casa[0],0,pecaSapo.casa[1]);if(!pecaSapo.emJogo){sapo.position.set(pecaSapo.casa[0],0,pecaSapo.casa[1]);sapo.rotation.y=pecaSapo.casa[2]}
     const pts=[];for(const x of[retrato?x0:x0-3,x1])for(const z of[z0,z1])pts.push(new T.Vector3(x,.1,z));pts.push(new T.Vector3(0,0,z0-(retrato?1:.2)));if(retrato){const m=3.45;pts.push(new T.Vector3(-m,0,z0+1),new T.Vector3(m,0,z0+1))}
     enquadrar(pts,retrato?new T.Vector3(0,2.7,1):new T.Vector3(0,1.75,1),[document.querySelector('header').offsetHeight-14,...margens(retrato)]);if(!pronto){vis.p.copy(fim.p);vis.q.copy(fim.q);pronto=true}}
   function fase(f){dispor=f;reenquadrar()}
@@ -54,11 +67,11 @@ export function criarPalco(cv){
   const mover=(p,para,{dur=.4,arco=.5,giro=0,esc=1,fim}={})=>{p.an={de:p.g.position.clone(),para:para.clone(),t:0,dur,arco,fim,giro,esc,e0:p.g.scale.x,rx:p.g.rotation.x,rz:p.g.rotation.z}};
   const casa=p=>mover(p,p.origem,{dur:.42,fim:()=>S.tocar('pegar')});
   // toque
-  const raio=new T.Raycaster(),pl=new T.Plane(new T.Vector3(0,1,0),-1),m2=new T.Vector2(),ponto=new T.Vector3(),desl=new T.Vector3(),meta=new T.Vector3();let pego=null,ini=null;const ev={podePegar:()=>true,pegar(){},soltar(){},toque(){},toqueAlvo(){},toqueSapo(){}};
+  const raio=new T.Raycaster(),pl=new T.Plane(new T.Vector3(0,1,0),-1),m2=new T.Vector2(),ponto=new T.Vector3(),desl=new T.Vector3(),meta=new T.Vector3();let pego=null,ini=null;const ev={podePegar:()=>true,pegar(){},soltar(){},toque(){},toqueAlvo(){},toqueSapo(){},toqueLivro(){}};
   const mira=e=>{m2.set(e.clientX/W*2-1,1-e.clientY/H*2);raio.setFromCamera(m2,cam)},raizDe=o=>{while(o&&!o.userData.raiz&&o.parent!==grupo&&o.parent!==cena)o=o.parent;return o};
   const alvoEm=(x,z,folga=.25)=>{let m=-1,md=9e9;alvos.forEach((a,i)=>{if(a.off)return;const dx=Math.abs(x-a.x),dz=Math.abs(z-a.z);if(dx<a.w/2+folga&&dz<a.h/2+folga){const d=dx+dz;if(d<md){md=d;m=i}}});return m};
-  cv.addEventListener('pointerdown',e=>{if(pego)return;mira(e);const todas=[...pecas.filter(p=>p.g.visible),pecaSapo],o=raio.intersectObjects(todas.map(p=>p.g),true)[0],rz=o&&raizDe(o.object),p=todas.find(p=>p.g===rz);ini=[e.clientX,e.clientY];
-    if(p&&(p!==pecaSapo||p.emJogo)&&p.solta&&!p.an&&ev.podePegar(p)){pl.constant=-o.point.y;raio.ray.intersectPlane(pl,ponto);desl.copy(p.g.position).sub(ponto);desl.y=0;if(e.pointerType==='touch')desl.z-=.3;cv.setPointerCapture(e.pointerId);pego=p;p.antes=p.alvo;meta.copy(p.g.position);meta.y=p.base+.7;pl.constant=-.6;S.tocar('pegar');cv.classList.add('pegando');ev.pegar(p)}
+  cv.addEventListener('pointerdown',e=>{if(pego)return;mira(e);const todas=[...pecas.filter(p=>p.g.visible),pecaSapo,{g:semaforo,sinal:true},...(livroObj?[{g:livroObj.g,livro:true}]:[])].filter(p=>p.g.visible),o=raio.intersectObjects(todas.map(p=>p.g),true)[0],rz=o&&raizDe(o.object),p=todas.find(p=>p.g===rz);ini=[e.clientX,e.clientY];
+    if(p?.livro)ev.toqueLivro();else if(p?.sinal)ev.toqueSapo(true);else if(p&&(p!==pecaSapo||p.emJogo)&&p.solta&&!p.an&&ev.podePegar(p)){pl.constant=-o.point.y;raio.ray.intersectPlane(pl,ponto);desl.copy(p.g.position).sub(ponto);desl.y=0;if(e.pointerType==='touch')desl.z-=.3;cv.setPointerCapture(e.pointerId);pego=p;p.antes=p.alvo;meta.copy(p.g.position);meta.y=p.base+.7;pl.constant=-.6;S.tocar('pegar');cv.classList.add('pegando');ev.pegar(p)}
     else if(p===pecaSapo&&!p.emJogo)ev.toqueSapo();else if(!p||!p.solta){pl.constant=-YT;if(raio.ray.intersectPlane(pl,ponto)){const a=alvoEm(ponto.x,ponto.z,0);if(a>=0)ev.toqueAlvo(a)}}});
   cv.addEventListener('pointermove',e=>{if(!pego)return;mira(e);if(raio.ray.intersectPlane(pl,ponto)){meta.x=ponto.x+desl.x;meta.z=ponto.z+desl.z}});
   const larga=e=>{if(!pego)return;const p=pego;pego=null;brilhoAlvo.visible=false;cv.classList.remove('pegando');if(e.type==='pointercancel'){casa(p);p.alvo=-1;return}if(Math.hypot(e.clientX-ini[0],e.clientY-ini[1])<8){ev.toque(p);return}p.g.position.x=meta.x;p.g.position.z=meta.z;ev.soltar(p,alvoEm(meta.x,meta.z))};
@@ -70,7 +83,7 @@ export function criarPalco(cv){
     let ativo=pego;const todas=[...pecas,pecaSapo];
     if(pego){const p=pego.g,ax=p.position.x,az=p.position.z;p.position.lerp(meta,seg(calmo?40:24));const vx=(p.position.x-ax)/Math.max(dt,.001),vz=(p.position.z-az)/Math.max(dt,.001);if(!calmo){p.rotation.z+=(T.MathUtils.clamp(-vx*.018,-.28,.28)-p.rotation.z)*seg(12);p.rotation.x+=(T.MathUtils.clamp(vz*.018,-.28,.28)-p.rotation.x)*seg(12)}const i=alvoEm(meta.x,meta.z);cobrir(brilhoAlvo,alvos[i])}
     for(const p of todas)if(p.an){const a=p.an;ativo=ativo||p;a.t=Math.min(1,a.t+dt/a.dur);const e=a.arco?a.t*a.t*(3-2*a.t):a.t*a.t;p.g.position.lerpVectors(a.de,a.para,e);p.g.position.y+=Math.sin(Math.PI*a.t)*a.arco;p.g.rotation.x=a.rx*(1-e)+(calmo?0:a.giro*e);p.g.rotation.z=a.rz*(1-e);p.g.scale.setScalar(a.e0+(a.esc-a.e0)*e);if(a.t>=1){p.g.rotation.x=p.g.rotation.z=0;p.an=null;a.fim&&a.fim()}}
-    rel.atualizar(tt);if(dica.visible)dica.material.opacity=calmo?.5:.35+.2*Math.sin(tt*4);
+    rel.atualizar(tt);if(relMovel!==rel)relMovel.atualizar(tt);if(dica.visible)dica.material.opacity=calmo?.5:.35+.2*Math.sin(tt*4);
     const k=seg(calmo?60:5);vis.p.lerp(fim.p,k);vis.q.lerp(fim.q,k);cam.position.copy(vis.p);if(!calmo){cam.position.x+=Math.sin(tt*.35)*.09;cam.position.y+=Math.sin(tt*.27)*.05;if(tremor>0){cam.position.x+=Math.sin(tt*70)*.05*tremor;tremor=Math.max(0,tremor-dt*3)}}cam.lookAt(vis.q);cam.updateMatrixWorld();
     if(fvida>0){fvida=Math.max(0,fvida-dt*1.5);for(let i=0;i<NF;i++){fv[i][1]-=6*dt;for(let j=0;j<3;j++)fp[i*3+j]+=fv[i][j]*dt;if(fp[i*3+1]<.05)fp[i*3+1]=.05}fg.attributes.position.needsUpdate=true}fm.opacity=fvida;clarao=Math.max(0,clarao-dt*1.4);
     const L=pos.lente,dist=v3.copy(vis.q).sub(cam.position).dot(cam.getWorldDirection(dir));L.foco.value=dist;L.faixa.value=1.9;L.abert.value=6*r.getPixelRatio()/2*1.2;L.vel.value.set(0,0);
@@ -78,7 +91,7 @@ export function criarPalco(cv){
     const F=pos.fim;F.flare.value=((calmo?.3:.42+clarao*.7)+(1-dia)*.25)*(retrato?.55:1);F.sol.value.set(T.MathUtils.lerp(.95,retrato?.04:.12,dia),1);F.t.value=calmo?0:tt%10;
     if(api.desenhar)pos.render(cena,cam);else cena.updateMatrixWorld()}
   function efeitos(v,m){if(m){manual=true;teto=2}qual=v;arrumar();aoEfeitos(v)}
-  const api={desenhar:true,T,cena,rel,sapo:pecaSapo,ev,limpar,peca,folha,celular,fase,mover,casa,festejar,luz,efeitos,arrumar,reenquadrar,get alvos(){return alvos},set alvos(v){alvos=v},get pecas(){return pecas},get retrato(){return retrato},get qual(){return qual},get teto(){return teto},
+  const api={desenhar:true,livro,despertador,bloco,tema(d){sapo.visible=d!==2;semaforo.visible=d===2},T,cena,rel,sapo:pecaSapo,ev,limpar,peca,folha,celular,fase,mover,casa,festejar,luz,efeitos,arrumar,reenquadrar,get alvos(){return alvos},set alvos(v){alvos=v},get pecas(){return pecas},get retrato(){return retrato},get qual(){return qual},get teto(){return teto},
     tremer(){tremor=1},dica(a){cobrir(dica,a)},transicao(dur,f,fim){trans={t:0,dur:calmo?.05:dur,f,fim}},contar(){contar=true},aoEfeitos(f){aoEfeitos=f},margens(f){margens=f},parada:()=>vis.p.distanceTo(fim.p)<.08,ocupado:()=>!!pego||!!trans||[...pecas,pecaSapo].some(p=>p.an),tela(v){const q=v.clone().project(cam);return[(q.x+1)*W/2,(1-q.y)*H/2]}};
   luz(0);return Object.assign(api,{ligar(){arrumar();addEventListener('resize',arrumar);requestAnimationFrame(quadro)}});
 }

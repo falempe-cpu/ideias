@@ -1,6 +1,7 @@
 // Conteúdo da segunda-feira. Páginas do livro entre parênteses nos comentários.
 export const LIVRO='https://www.fabiovargassouza.com.br/vire-o-jogo/';
 export const ANTES=['Renegociar com o fornecedor','Fechar o módulo 1','Confirmar os instrutores','Relatório semanal','Reservar a sala'];
+export const DIAS=[null,'Segunda-feira','Terça-feira'];
 export const DEPOIS=['Relatório semanal','Levantamento da Juliana','Renegociar com o fornecedor','Avançar no módulo 1','Confirmar os instrutores'];
 export const ABERTURA=[ // p. 11-12
  'São 18h de segunda-feira. Júnior coordena um projeto de capacitação e tinha planejado cinco ações para hoje.',
@@ -30,3 +31,33 @@ export const DAVI=[ // p. 29
  ['Davi, desta vez não consigo. Hoje tenho três entregas do projeto e, se eu pegar a sua, uma delas não sai.',1,'Um não claro, com motivo e sem grosseria. Davi já pode procurar outra saída, e as prioridades do Júnior ficam de pé.'],
  ['Claro, Davi. Eu uso o horário do almoço para montar e te devolvo pronto logo no começo da tarde.',0,'Júnior troca a prioridade dele pela do Davi e perde a pausa do almoço.'],
  ['Não responder agora e torcer para ele resolver isso com outra pessoa do setor.',0,'Evita o desconforto, mas Davi fica esperando. O pedido volta mais tarde, já com pressa.']];
+
+/* ---------- terça: energia ---------- */
+export const ABRE_TERCA=[ // p. 39-41
+ 'Terça-feira. Miguel trabalha ao lado do Júnior. De manhã ele se arrasta, e só no meio da tarde embala.',
+ 'Em casa, continua no computador até as 20h. Dorme quase às 2h, vai trabalhar cansado e se culpa pelo que não terminou.',
+ 'Falta tempo ao Miguel? Hoje você olha para outra coisa: a energia dele.'];
+export const HORARIOS=['8h-10h','10h-12h','13h-15h','15h-18h'],REGISTRO=['BSBA','BABA','SSBA'],NIVEL={B:['Baixa',0xd9826c,.08],S:['Média',0xe6c44e,.18],A:['Alta',0x86b866,.3]}; // p. 45
+export const ERRO_NOBRE=['Esse é o horário nobre do Júnior, não o do Miguel. Olhe em que coluna a energia alta se repete.','A energia foi alta aqui em só um dos três dias. Procure o que se repete.','Este é o ponto mais baixo do Miguel nos três dias.'];
+export const ZONAS=[['verde','Zona verde: 15h às 18h','Energia alta','#2f6b3a'],['amarela','Zona amarela: 10h às 12h','Energia média','#80600f'],['vermelha','Zona vermelha: 13h às 15h','Energia baixa','#9c2f1f']]; // p. 45-47
+export const NA_ZONA=[
+ ['Analisar os dados da turma piloto','verde','Análise pede a cabeça no melhor momento.','Um erro aqui compromete o projeto. Que horário reduz esse risco?'],
+ ['Responder a e-mails simples','amarela','Pede alguma atenção, mas não a melhor hora do dia.','É uma tarefa simples, mas ainda pede leitura e resposta. Nem o melhor horário, nem o pior.'],
+ ['Conferir a lista de presença','vermelha','É mecânica. Cabe na energia baixa.','É só conferir nome por nome. Vale gastar um horário melhor com isso?'],
+ ['Escrever a proposta do módulo 2','verde','Criar do zero pede energia alta.','É preciso criar do zero. Quando Miguel está mais afiado?'],
+ ['Fazer uma pausa de verdade','vermelha','A zona vermelha é o momento de recuperar energia.','Em que momento o corpo mais pede para parar?'],
+ ['Reunião de rotina da equipe','amarela','Dá para participar bem sem gastar a zona verde.','Ele precisa participar, mas não criar nada difícil. Qual zona basta?']];
+export const PAUSA=[ // p. 73-76
+ ['Tomar mais um café na mesa e seguir na mesma tarefa, porque parar agora só atrasaria tudo.',0,'O café disfarça o cansaço, mas não faz o papel da pausa. A energia continua baixa.'],
+ ['Ficar dez minutos na cadeira vendo as redes sociais, sem pensar em nada do trabalho.',0,'Parece descanso, mas a tela continua ocupando a atenção.'],
+ ['Caminhar dez minutos no jardim com um colega e deixar o celular guardado na gaveta.',1,'Junta movimento, companhia, natureza e distância das telas. É a pausa que mais recupera.'],
+ ['Esperar o fim do dia para descansar direito, já que dez minutos não fazem diferença.',0,'Pouco é melhor que nada. Pausas pequenas e frequentes funcionam.']];
+export const COCHILO=[[10,'Ele mal pegaria no sono. O tempo de adormecer também conta.'],[25,'Sobram cerca de 20 minutos de sono. Miguel acorda antes da inércia do sono, aquela moleza de quem dormiu demais.'],[45,'Passa do ponto. Depois de uns 20 minutos dormindo, ele acorda mais lento do que estava.'],[60,'Uma hora traz a inércia do sono: o cérebro demora a voltar, e a tarde vai embora.']]; // p. 71-72
+export const NOITE=[['telas','Desligar as telas','Celular, TV e computador'],['jantar','Última refeição','Jantar em casa'],['agua','Último copo de água','Para não acordar à noite']],NOITE_CERTA=['jantar','agua','telas']; // p. 68
+export const STRESS=[['agudo','Estresse agudo','Tem começo e fim','#1f5563'],['cronico','Estresse crônico','Volta sempre e se acumula','#9c2f1f']]; // p. 49-55
+export const SITUACOES=[
+ ['Trânsito pesado todos os dias','cronico','Volta todo dia e desgasta aos poucos, às vezes sem a pessoa notar.','Quando esse estresse termina?'],
+ ['Primeira palestra em público','agudo','Assusta, mas passa. Na segunda vez, costuma ser mais fácil.','Depois da palestra, esse estresse continua?'],
+ ['Duas chefias que dão ordens contrárias','cronico','Enquanto ninguém resolver, ele se repete toda semana.','Isso acontece uma vez ou toda semana?'],
+ ['Véspera de uma prova','agudo','Tem data para acabar e pode até ajudar a render.','O que acontece com esse estresse depois da prova?']];
+export const FEITO_TERCA=['Horário nobre: 15h às 18h','Pausa longe das telas','Cochilo de 25 minutos','Noite na regra 3-2-1','Estresse crônico na mira'];

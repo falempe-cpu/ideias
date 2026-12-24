@@ -33,6 +33,8 @@ const sons={
   falha(t){tom(120,t,.4,.6,{ate:46});sopro(t,.14,.45,700,.7);[0,.07,.13,.21].forEach((d,i)=>sopro(t+d,.05,.2-.03*i,1900-250*i,1.4));tom(hz(53),t+.05,.55,.11,{tipo:'triangle',ate:hz(50),sala:.5})},
   fora(t){tom(135,t,.14,.42,{ate:80});sopro(t,.05,.2,900,.7);sopro(t+.08,.22,.1,1400,.6,'bandpass',500)},
   mensagem(t){[0,.16].forEach(d=>{tom(172,t+d,.11,.22,{tipo:'triangle'});sopro(t+d,.1,.07,420,2)});tom(1318,t+.34,.5,.09,{sala:.4});tom(1760,t+.44,.7,.08,{sala:.4})},
+  alarme(t){for(let i=0;i<14;i++){const d=Math.floor(i/7)*.75+(i%7)*.055;tom(2350,t+d,.12,.1);tom(3120,t+d+.02,.1,.06)}},
+  pagina(t){sopro(t,.55,.2,900,.7,'bandpass',2600);sopro(t+.12,.35,.12,2600,1.2);madeira(t+.75,.3)},
   sapo(t){tom(1480,t,.09,.09);tom(2210,t,.16,.05,{sala:.4});madeira(t,.22)},
   voltar(t){sopro(t,2.1,.16,300,.8,'bandpass',3400);for(let i=0;i<22;i++){const d=2.1*Math.sqrt(i/22);sopro(t+d,.014,.12,4400,3);tom(2300-i*30,t+d,.014,.03)}tom(hz(50),t+2.1,2.4,.2,{sala:.6});tom(hz(69),t+2.12,2.4,.1,{sala:.7});tom(hz(78),t+2.2,2.4,.08,{sala:.7})},
   pronto(t){[62,69,74,78,81].forEach((m,i)=>tom(hz(m),t+i*.09,2.2,.12,{sala:.7}))}
