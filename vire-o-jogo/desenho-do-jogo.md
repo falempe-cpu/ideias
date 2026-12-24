@@ -47,10 +47,10 @@ Em cada desafio, a primeira tentativa certa vale tudo; a segunda, 60%; a terceir
 
 - **Júnior:** coordena um projeto de capacitação. Rende mais de manhã.
 - **Miguel:** colega do capítulo 2. Rende mais no fim da tarde.
-- **Helena:** chefe dos dois. Pede coisas de última hora, mas é razoável.
+- **Juliana:** chefe dos dois. Pede coisas de última hora, mas é razoável.
 - **Davi:** colega simpático que empurra tarefas.
 
-Helena e Davi são criações do jogo.
+Juliana e Davi são criações do jogo.
 
 ---
 
@@ -66,7 +66,7 @@ Arrastar para importante, urgente, importante que virou urgente ou secundária.
 | Fechar o módulo 1 do curso, para sexta | Importante | Tem prazo e grande impacto no projeto (p. 27) |
 | Confirmar os instrutores até quarta | Importante | Sem instrutor, não há turma |
 | Caminhada de 30 minutos | Importante | Saúde também é resultado significativo (p. 27) |
-| Levantamento que Helena acabou de pedir para logo após o almoço | Urgente | Surgiu agora e não pode esperar (p. 27) |
+| Levantamento que Juliana acabou de pedir para logo após o almoço | Urgente | Surgiu agora e não pode esperar (p. 27) |
 | Relatório semanal que vence hoje e nem foi iniciado | Virou urgente | Era importante e perdeu a antecedência (p. 27) |
 | Montar a apresentação do Davi | Secundária | A prioridade é dele, não sua (p. 29) |
 | Reunião sem pauta | Secundária | Consome tempo sem gerar resultado (p. 28) |
@@ -86,7 +86,7 @@ Júnior evita duas tarefas: a conversa difícil com o fornecedor e a reorganiza�
 - **Erro:** o arquivo é chato, mas não é significativo. Nem todo sapo merece prioridade (p. 32).
 
 ### 1.4 Em que ordem?
-Ordenar: **relatório que virou urgente → levantamento da Helena → fornecedor (sapo) → módulo 1** (p. 30 e 33).
+Ordenar: **relatório que virou urgente → levantamento da Juliana → fornecedor (sapo) → módulo 1** (p. 30 e 33).
 
 Depois da resposta: "Qual destas urgências poderia ter sido evitada?" O relatório (p. 30).
 
@@ -242,9 +242,9 @@ Júnior tentou retomar duas vezes e não conseguiu.
 - Dirigir e responder mensagem: **nunca** (p. 111).
 
 ### 4.6 Uma tarefa acima da conta
-Helena pede para amanhã uma análise estatística que Júnior nunca fez.
+Juliana pede para amanhã uma análise estatística que Júnior nunca fez.
 
-- **Melhor:** "Helena, consigo fazer, mas preciso estudar o método antes. Posso entregar na quarta ou, se for mesmo para amanhã, passar para quem já domina?" (p. 122)
+- **Melhor:** "Juliana, consigo fazer, mas preciso estudar o método antes. Posso entregar na quarta ou, se for mesmo para amanhã, passar para quem já domina?" (p. 122)
 - Aceitar e virar a noite.
 - Dizer apenas que não é com ele.
 
@@ -274,7 +274,7 @@ A melhor agenda ocupa **10 casas**, com as 3 prioridades nas 6 casas verdes. Out
 Escolher meta, ambiente e pausas sem pistas iniciais.
 
 ### 5.3 O dia acontece
-1. **Helena traz uma urgência real, de 2 casas.** Usar a folga.
+1. **Juliana traz uma urgência real, de 2 casas.** Usar a folga.
 2. **O grupo de mensagens dispara no bloco verde.** Deixar para o bloco de mensagens.
 3. **Davi pede ajuda de novo e insiste:** sem a planilha de presença, que só Júnior tem, a turma dele não abre. Agora **vale ajudar**, enviando o arquivo em 2 minutos. A insistência pede reflexão, não um não automático (p. 29).
 4. **O sistema cai durante a revisão.** Reprogramar o bloco na segunda coluna da agenda, com 2 casas de folga (p. 97).
