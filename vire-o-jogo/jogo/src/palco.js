@@ -41,6 +41,11 @@ export function criarPalco(cv){
   const tomate=criarTomate();tomate.visible=false;cena.add(tomate);
   function tomateGrande(x,z,esc){const o=criarTomate();o.position.set(x,0,z);o.scale.setScalar(esc);grupo.add(o);tomate.visible=false;return o}
   function canecaGrande(x,z,esc){const o=can.clone();o.position.set(x,0,z);o.scale.setScalar(esc);grupo.add(o);can.visible=false;return o}
+  // montanha (sexta): o escalador do livro gosta é da subida
+  const montanha=(()=>{const g=new T.Group(),ge=new T.ConeGeometry(.66,1.25,14,7).toNonIndexed(),a=ge.attributes.position,cor=new Float32Array(a.count*3);
+    for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),z=a.getZ(i),r=Math.hypot(x,z),f=Math.atan2(z,x),k=1+(.09*Math.sin(f*3+y*4)+.1*Math.sin(f*5-y*9))*Math.min(1,r*3);a.setXYZ(i,x*k,y,z*k);const t=i-i%3,n=(a.getY(t)+a.getY(t+1)+a.getY(t+2))/3>.12+.09*Math.sin(f*4);cor.set(n?[.9,.92,.95]:[.17,.15,.14],i*3)}
+    ge.setAttribute('color',new T.BufferAttribute(cor,3));ge.computeVertexNormals();add(new T.CylinderGeometry(.74,.78,.1,48),bordo,0,.05,0,g);add(ge,new T.MeshPhysicalMaterial({vertexColors:true,roughness:.85,flatShading:true}),0,.72,0,g);
+    add(new T.CylinderGeometry(.014,.014,.42,8),latao,0,1.5,0,g);const b=add(new T.PlaneGeometry(.26,.16),new T.MeshPhysicalMaterial({color:0xc23a1e,side:T.DoubleSide,roughness:.7}),.14,1.62,0,g);b.rotation.x=-.5;g.rotation.x=.12;return g})();montanha.visible=false;cena.add(montanha);
   // agenda de 16 casas: 8h às 12h e 13h às 17h
   const AG={PW:3.3,LN:.6,TOPO:.62,PH:5.58,z0:.77};
   function agenda(zonas){const{PW,LN,TOPO,PH}=AG,g=new T.Group(),px=[-(PW/2+.03),PW/2+.03];g.position.set(0,0,PH/2+.15);add(new RoundedBoxGeometry(PW*2+.46,.09,PH+.3,4,.04),M.couro(),0,.045,0,g);
@@ -81,7 +86,7 @@ export function criarPalco(cv){
   // dispor(retrato) posiciona a fase e devolve o retângulo útil [x0,x1,z0,z1]
   function reenquadrar(){const[x0,x1,z0,z1]=dispor(retrato);
     if(retrato){rel.raiz.position.set(0,0,z0-1.35);can.position.set(2.65,0,z0-1.5);pecaSapo.casa=[-2.55,z0-1.05,.45]}else{rel.raiz.position.set(x0-1.8,0,z0+1.6);can.position.set(x0-2.7,0,z0+4.7);pecaSapo.casa=[x0-1.2,z0+4.2,.35]}
-    for(const o of[semaforo,ampulheta,tomate])o.position.set(pecaSapo.casa[0],0,pecaSapo.casa[1]);if(!pecaSapo.emJogo){sapo.position.set(pecaSapo.casa[0],0,pecaSapo.casa[1]);sapo.rotation.y=pecaSapo.casa[2]}
+    for(const o of[semaforo,ampulheta,tomate,montanha])o.position.set(pecaSapo.casa[0],0,pecaSapo.casa[1]);if(!pecaSapo.emJogo){sapo.position.set(pecaSapo.casa[0],0,pecaSapo.casa[1]);sapo.rotation.y=pecaSapo.casa[2]}
     const pts=[];for(const x of[retrato?x0:x0-3,x1])for(const z of[z0,z1])pts.push(new T.Vector3(x,.1,z));pts.push(new T.Vector3(0,0,z0-(retrato?1:.2)));if(retrato){const m=3.45;pts.push(new T.Vector3(-m,0,z0+1),new T.Vector3(m,0,z0+1))}
     enquadrar(pts,retrato?new T.Vector3(0,2.7,1):new T.Vector3(0,1.75,1),[document.querySelector('header').offsetHeight-14,...margens(retrato)]);if(!pronto){vis.p.copy(fim.p);vis.q.copy(fim.q);pronto=true}}
   function fase(f){dispor=f;reenquadrar()}
@@ -92,7 +97,7 @@ export function criarPalco(cv){
   const raio=new T.Raycaster(),pl=new T.Plane(new T.Vector3(0,1,0),-1),m2=new T.Vector2(),ponto=new T.Vector3(),desl=new T.Vector3(),meta=new T.Vector3();let pego=null,ini=null;const ev={podePegar:()=>true,pegar(){},soltar(){},toque(){},toqueAlvo(){},toqueSapo(){},toqueLivro(){}};
   const mira=e=>{m2.set(e.clientX/W*2-1,1-e.clientY/H*2);raio.setFromCamera(m2,cam)},raizDe=o=>{while(o&&!o.userData.raiz&&o.parent!==grupo&&o.parent!==cena)o=o.parent;return o};
   const alvoEm=(x,z,folga=.25)=>{let m=-1,md=9e9;alvos.forEach((a,i)=>{if(a.off)return;const dx=Math.abs(x-a.x),dz=Math.abs(z-a.z);if(dx<a.w/2+folga&&dz<a.h/2+folga){const d=dx+dz;if(d<md){md=d;m=i}}});return m};
-  cv.addEventListener('pointerdown',e=>{if(pego)return;mira(e);const todas=[...pecas.filter(p=>p.g.visible),pecaSapo,{g:semaforo,sinal:'semaforo'},{g:ampulheta,sinal:'ampulheta'},{g:tomate,sinal:'tomate'},...(livroObj?[{g:livroObj.g,livro:true}]:[])].filter(p=>p.g.visible),o=raio.intersectObjects(todas.map(p=>p.g),true)[0],rz=o&&raizDe(o.object),p=todas.find(p=>p.g===rz);ini=[e.clientX,e.clientY];
+  cv.addEventListener('pointerdown',e=>{if(pego)return;mira(e);const todas=[...pecas.filter(p=>p.g.visible),pecaSapo,{g:semaforo,sinal:'semaforo'},{g:ampulheta,sinal:'ampulheta'},{g:tomate,sinal:'tomate'},{g:montanha,sinal:'montanha'},...(livroObj?[{g:livroObj.g,livro:true}]:[])].filter(p=>p.g.visible),o=raio.intersectObjects(todas.map(p=>p.g),true)[0],rz=o&&raizDe(o.object),p=todas.find(p=>p.g===rz);ini=[e.clientX,e.clientY];
     if(p?.livro)ev.toqueLivro();else if(p?.sinal)ev.toqueSapo(p.sinal);else if(p&&(p!==pecaSapo||p.emJogo)&&p.solta&&!p.an&&ev.podePegar(p)){pl.constant=-o.point.y;raio.ray.intersectPlane(pl,ponto);desl.copy(p.g.position).sub(ponto);desl.y=0;if(e.pointerType==='touch')desl.z-=.3;cv.setPointerCapture(e.pointerId);pego=p;p.antes=p.alvo;meta.copy(p.g.position);meta.y=p.base+.7;pl.constant=-.6;S.tocar('pegar');cv.classList.add('pegando');ev.pegar(p)}
     else if(p===pecaSapo&&!p.emJogo)ev.toqueSapo();else if(!p||!p.solta){pl.constant=-YT;if(raio.ray.intersectPlane(pl,ponto)){const a=alvoEm(ponto.x,ponto.z,0);if(a>=0)ev.toqueAlvo(a)}}});
   cv.addEventListener('pointermove',e=>{if(!pego)return;mira(e);if(raio.ray.intersectPlane(pl,ponto)){meta.x=ponto.x+desl.x;meta.z=ponto.z+desl.z}});
@@ -113,7 +118,7 @@ export function criarPalco(cv){
     const F=pos.fim;F.flare.value=((calmo?.3:.42+clarao*.7)+(1-dia)*.25)*(retrato?.55:1);F.sol.value.set(T.MathUtils.lerp(.95,retrato?.04:.12,dia),1);F.t.value=calmo?0:tt%10;
     if(api.desenhar)pos.render(cena,cam);else cena.updateMatrixWorld()}
   function efeitos(v,m){if(m){manual=true;teto=2}qual=v;arrumar();aoEfeitos(v)}
-  const api={desenhar:true,livro,despertador,bloco,tema(d){temaAtual=d;sapo.visible=d===1;semaforo.visible=d===2;ampulheta.visible=d===3;tomate.visible=d===4},tomateGrande,canecaGrande,agenda,ampulhetaGrande,T,cena,rel,sapo:pecaSapo,ev,limpar,peca,folha,celular,fase,mover,casa,festejar,luz,efeitos,arrumar,reenquadrar,get alvos(){return alvos},set alvos(v){alvos=v},get pecas(){return pecas},get retrato(){return retrato},get qual(){return qual},get teto(){return teto},
+  const api={desenhar:true,livro,despertador,bloco,tema(d){temaAtual=d;sapo.visible=d===1;semaforo.visible=d===2;ampulheta.visible=d===3;tomate.visible=d===4;montanha.visible=d===5},tomateGrande,canecaGrande,agenda,ampulhetaGrande,T,cena,rel,sapo:pecaSapo,ev,limpar,peca,folha,celular,fase,mover,casa,festejar,luz,efeitos,arrumar,reenquadrar,get alvos(){return alvos},set alvos(v){alvos=v},get pecas(){return pecas},get retrato(){return retrato},get qual(){return qual},get teto(){return teto},
     tremer(){tremor=1},dica(a){cobrir(dica,a)},transicao(dur,f,fim){trans={t:0,dur:calmo?.05:dur,f,fim}},contar(){contar=true},aoEfeitos(f){aoEfeitos=f},margens(f){margens=f},parada:()=>vis.p.distanceTo(fim.p)<.08,ocupado:()=>!!pego||!!trans||[...pecas,pecaSapo].some(p=>p.an),tela(v){const q=v.clone().project(cam);return[(q.x+1)*W/2,(1-q.y)*H/2]}};
   luz(0);return Object.assign(api,{ligar(){arrumar();addEventListener('resize',arrumar);requestAnimationFrame(quadro)}});
 }

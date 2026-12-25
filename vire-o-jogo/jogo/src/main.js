@@ -133,27 +133,39 @@ async function listaRuim(){
     await dizer(tent?`Os certos ficaram. Uma ajuda: para “${X.ERROS[i].toLowerCase()}”, o conserto é “${X.CONSERTOS.find(c=>c[0]===X.CONSERTO_CERTO[i])[1].toLowerCase()}”.`:'Os certos ficaram. Leia cada erro que sobrou e pergunte: o que faltou aqui?')}
 }
 let agendaAtual;
-async function montarAgenda(){
-  topo(3,'2 de 5: A agenda');P.limpar();P.rel.hora(8.5);const ag=agendaAtual=P.agenda(X.CASAS),so=['instrutores','davi'].filter(k=>E.volta[k]),LW=2.64,nz=b=>b.n*.6-.085,hora=i=>{const t=(i<8?480:540)+i*30;return`${t/60|0}h${t%60?'30':''}`};
+const hhmm=i=>{const t=(i<8?480:540)+i*30;return`${t/60|0}h${t%60?'30':''}`};
+// agenda de 16 casas: proxima() espera um bloco cair em horário livre e devolve {b,i,tecla}, {b,seria} se passou do limite ou {fim}
+function mesaAgenda(cabeca,limite){
+  P.limpar();const ag=agendaAtual=P.agenda(X.CASAS),LW=2.64,nz=b=>b.n*.6-.085,bs=[];
   P.alvos=X.CASAS.map((_,i)=>{const v=ag.pos(i,1);return{x:v.x,z:v.z,w:LW,h:.6}});
-  const bs=[...X.BLOCOS,...so.map(k=>X.SOBRAS[k])].map(([id,nome,n,z])=>Object.assign(P.peca(id,nome,n>1?`${n/2} hora${n>2?'s':''}`.replace('.',','):'',LW,n*.6-.085),{n,z,casaI:-1}));
-  P.fase(r=>{const y=[0,0];for(const b of bs){const c=y[0]<=y[1]?0:1,h=nz(b);b.origem.copy(r?V((c?1:-1)*1.42,ag.fim+.3+y[c]+h/2):V(5.4+c*2.85,.5+y[c]+h/2));y[c]+=h+.12;if(b.casaI<0&&!b.an)b.g.position.copy(b.origem)}return r?[-3.6,3.6,0,ag.fim+.3+Math.max(...y)]:[-3.6,9.7,0,Math.max(ag.fim,.5+Math.max(...y))]});
-  const total=()=>bs.reduce((s,b)=>s+(b.casaI>=0?b.n:0),0),conta=()=>{$('conta').textContent=`2 de 5: ${total()} de ${X.LIMITE} casas`},livre=(i,n,eu)=>!bs.some(b=>b!==eu&&b.casaI>=0&&i<b.casaI+b.n&&b.casaI<i+n);
-  const adia=so.length>1?['relatorio','davi']:[],bom=b=>X.CASAS.slice(b.casaI,b.casaI+b.n).every(z=>z===b.z);
+  const dispor=()=>P.fase(r=>{const y=[0,0];for(const b of bs.filter(b=>b.solta)){const c=y[0]<=y[1]?0:1,h=nz(b);b.origem.copy(r?V((c?1:-1)*1.42,ag.fim+.3+y[c]+h/2):V(5.4+c*2.85,.5+y[c]+h/2));y[c]+=h+.12;if(b.casaI<0&&!b.an)b.g.position.copy(b.origem)}const m=Math.max(...y);return r?[-3.6,3.6,0,m?ag.fim+.3+m:ag.fim]:[-3.6,9.7,0,Math.max(ag.fim+(m>2?0:.7),.5+m)]});
+  const total=()=>bs.reduce((s,b)=>s+(b.casaI>=0?b.n:0),0),conta=()=>{$('conta').textContent=limite?`${cabeca}: ${total()} de ${limite} casas`:cabeca},livre=(i,n,eu)=>!bs.some(b=>b!==eu&&b.casaI>=0&&i<b.casaI+b.n&&b.casaI<i+n);
   P.ev.mira=(b,x,z)=>{const i=ag.casaDe(x,z,b.n);if(i<0||!livre(i,b.n,b))return null;const v=ag.pos(i,b.n);return{x:v.x,z:v.z,w:LW,h:nz(b),y:.2}};
+  const q={bs,ag,LW,total,conta,livre,bom:b=>X.CASAS.slice(b.casaI,b.casaI+b.n).every(z=>(b.z||'').split(' ').includes(z)),
+    junta(l){const n=l.map(([id,nome,n,z,sub])=>Object.assign(P.peca(id,nome,n>1?sub||`${n/2} hora${n>2?'s':''}`.replace('.',','):'',LW,n*.6-.085),{n,z,casaI:-1}));bs.push(...n);dispor();return n},
+    fixa(b,i){b.casaI=b.alvo=i;b.solta=false;b.origem.copy(ag.pos(i,b.n));b.g.position.copy(b.origem)},dispor,
+    async proxima(){
+      // teclado: cada toque leva o bloco para o próximo horário livre
+      teclas(bs.filter(b=>b.solta).map(b=>[`${b.texto}: próximo horário`,()=>{let i=b.casaI+1;while(i<16&&((i%8)+b.n>8||!livre(i,b.n,b)))i++;joga(i<16?{b,i,tecla:1}:{b,i:-2})}]));
+      for(;;){
+        P.ev.toqueAlvo=()=>{};P.ev.toque=b=>joga({b,i:-2});P.ev.soltar=b=>joga({b,i:ag.casaDe(b.g.position.x,b.g.position.z,b.n)});
+        const{b,i,tecla,fim}=await jogada();if(fim)return{fim};
+        if(i===-2){b.casaI=b.alvo=-1;P.casa(b);conta();await quieto();continue}
+        if(i<0){b.casaI=b.alvo=-1;conta();fora(b);await quieto();continue}
+        if(!livre(i,b.n,b)){b.casaI=b.alvo=-1;conta();fora(b);await dizer('Esse horário já está ocupado. O bloco voltou para a mesa.');continue}
+        b.casaI=-1;const seria=total()+b.n;await vai(b,ag.pos(i,b.n),{dur:.15,arco:0});
+        if(limite&&seria>limite){b.alvo=-1;devolver(b,'falha');conta();return{b,seria}}
+        b.casaI=b.alvo=i;conta();return{b,i,tecla}}}};
+  conta();return q}
+const estourou=seria=>`Passou do limite: seriam ${seria} casas. Sem folga, o primeiro imprevisto derruba algo importante. Qual bloco pode esperar?`;
+async function montarAgenda(){
+  topo(3,'2 de 5: A agenda');P.rel.hora(8.5);const so=['instrutores','davi'].filter(k=>E.volta[k]),q=mesaAgenda('2 de 5',X.LIMITE),{bs,ag,LW,total,livre,bom}=q;q.junta([...X.BLOCOS,...so.map(k=>X.SOBRAS[k])]);
+  const adia=so.length>1?['relatorio','davi']:[];
   await painel(`<h2>Monte o dia do Júnior</h2><p>Arraste os blocos para a agenda. Ele rende mais de manhã, e imprevistos sempre aparecem: planeje no máximo 11 das 16 casas.</p>${so.length?`<p>${so.length>1?'Duas sobras da segunda voltaram: cobrar os instrutores e a apresentação do Davi. Agora não cabe tudo, e um bloco terá de ficar para quinta.':so[0]==='davi'?'Uma sobra da segunda voltou: a apresentação do Davi.':'Uma sobra da segunda voltou: cobrar os instrutores.'}</p>`:''}`,[['Montar a agenda','forte']]);
-  let erros=0;const guarda=b=>{b.casaI=-1;b.alvo=-1;P.casa(b);conta()};conta();
-  // teclado: cada toque leva o bloco para o próximo horário livre
-  teclas(bs.map(b=>[`${b.texto}: próximo horário`,()=>{let i=b.casaI+1;while(i<16&&((i%8)+b.n>8||!livre(i,b.n,b)))i++;joga(i<16?{b,i,tecla:1}:{b,i:-2})}]));
+  let erros=0;
   for(;;){
-    P.ev.toqueAlvo=()=>{};P.ev.toque=b=>joga({b,i:-2});P.ev.soltar=b=>joga({b,i:ag.casaDe(b.g.position.x,b.g.position.z,b.n)});
-    const{b,i,tecla}=await jogada();
-    if(i===-2){guarda(b);await quieto();continue}
-    if(i<0){b.casaI=b.alvo=-1;conta();fora(b);await quieto();continue}
-    if(!livre(i,b.n,b)){b.casaI=b.alvo=-1;conta();fora(b);await dizer('Esse horário já está ocupado. O bloco voltou para a mesa.');continue}
-    b.casaI=-1;const seria=total()+b.n;await vai(b,ag.pos(i,b.n),{dur:.15,arco:0});
-    if(seria>X.LIMITE){erros++;b.alvo=-1;devolver(b,'falha');conta();await dizer(`Passou do limite: seriam ${seria} casas. Sem folga, o primeiro imprevisto derruba algo importante. Qual bloco pode esperar?`);continue}
-    b.casaI=b.alvo=i;conta();const zs=X.CASAS.slice(i,i+b.n);let msg;
+    const{b,i,tecla,seria}=await q.proxima();if(seria){erros++;await dizer(estourou(seria));continue}
+    const zs=X.CASAS.slice(i,i+b.n);let msg;
     if(bom(b)){S.tocar('perfeito');P.festejar(b);msg=b.z==='verde'?'Encaixe perfeito. Tarefa que pede concentração, no melhor horário do Júnior.':'Encaixe perfeito. Esta tarefa cabe bem na energia média.'}
     else{S.tocar('encaixe');msg=!b.z?'Coube, mas adiantar o módulo 2 pode tirar o lugar do que vence nesta semana.':zs.includes('vermelha')?'Coube, mas Júnior está sem energia nesse horário.':b.z==='verde'?'Coube, mas esta tarefa pede concentração. Júnior rende mais das 8h às 11h.':'Coube, mas ocupou o melhor horário do Júnior com uma tarefa mais leve.'}
     const falta=bs.filter(x=>x.z&&x.casaI<0),pronto=!bs.some(x=>!x.z&&x.casaI>=0)&&falta.length<=(adia.length?1:0)&&falta.every(x=>adia.includes(x.id));
@@ -164,7 +176,7 @@ async function montarAgenda(){
   // o teste: dois imprevistos ocupam as casas livres
   teclas([]);const vagas=X.CASAS.map((_,i)=>i).filter(i=>livre(i,1));
   for(const[t,n]of X.IMPREVISTOS){S.tocar('mensagem');await pausa(350);const usadas=vagas.splice(0,n);for(const i of usadas){const p=P.peca('imp'+i,'Imprevisto','',LW,.515);p.solta=false;p.alvo=i;p.origem.copy(ag.pos(i,1));p.g.position.copy(p.origem).setY(3);await vai(p,p.origem,{dur:.28,arco:0});S.tocar('encaixe')}
-    await dizer(`${t}. Isso toma ${n===3?'uma hora e meia':'uma hora'}: ${usadas.map(hora).join(', ').replace(/, ([^,]*)$/,' e $1')}. Coube na folga.`)}
+    await dizer(`${t}. Isso toma ${n===3?'uma hora e meia':'uma hora'}: ${usadas.map(hhmm).join(', ').replace(/, ([^,]*)$/,' e $1')}. Coube na folga.`)}
   await painel('<h2>A folga salvou o dia</h2><p>Dois imprevistos chegaram, e nenhuma prioridade caiu. É a regra do 70/30: planeje 70% do tempo e deixe 30% livre.</p>');
 }
 async function pararOuSeguir(){
@@ -203,6 +215,41 @@ async function retomar(){
 const juntar=()=>(P.rel.hora(11),bandejas({dia:4,cab:'5 de 6: Dá para fazer junto?',item:'dupla',tipos:X.JUNTAR,tarefas:X.DUPLAS,k:21,vale:3,intro:'<h2>Dá para fazer junto?</h2><p>Para ganhar tempo, Júnior pensa em fazer duas coisas de uma vez. Às vezes, funciona.</p><p>Separe as cinco duplas.</p>',
   fecho:'<h2>Uma tarefa difícil por vez</h2><p>Quando duas tarefas pedem atenção, a mente não faz as duas. Ela pula de uma para a outra e paga por cada troca.</p>'}));
 const acimaDaConta=()=>(P.rel.hora(15),dialogo({dia:4,cab:'6 de 6: Acima da conta',nome:'Juliana',fala:'Preciso de uma análise estatística das turmas para amanhã. Você faz?',k:22,vale:3,ops:X.DESAFIO,intro:'<h2>Mais um pedido da Juliana</h2><p>Júnior nunca fez uma análise dessas. O desafio certo ajuda o foco. O desafio grande demais trava.</p>',perg:'<h2>“Preciso de uma análise estatística para amanhã. Você faz?”</h2><p>O que Júnior responde?</p>'}));
+/* ---------- sexta ---------- */
+async function planejar(){
+  topo(5,'');P.rel.hora(17);const q=mesaAgenda('1 de 3',X.LIMITE),{bs,total,bom}=q;q.junta(X.BLOCOS_SEXTA);const por=id=>bs.find(b=>b.id===id),nomes=l=>l.map(b=>b.texto).join(', ');
+  await painel('<h2>Planeje a sexta</h2><p>Decida o que entra, o que fica de fora e em que horário. O limite continua: 11 das 16 casas.</p><p>Quando terminar, toque em “Agenda pronta”.</p>',[['Planejar','forte']]);
+  $('pronto').hidden=false;P.reenquadrar();$('pronto').onclick=()=>{if(resolver&&!P.ocupado()&&$('fala').hidden&&$('painel').hidden)joga({fim:1})};
+  for(let erros=0;;){
+    const{b,seria,fim}=await q.proxima();if(seria){await dizer(estourou(seria));continue}
+    if(!fim){S.tocar('encaixe');continue}
+    const falta=bs.filter(x=>x.z&&x.casaI<0),sobra=bs.filter(x=>!x.z&&x.casaI>=0),zona=bs.filter(x=>x.z&&x.casaI>=0&&!bom(x)),sapo=por('feedback').casaI>Math.min(por('modulo').casaI,por('piloto').casaI);let msg='';
+    if(sobra.length)msg=sobra.map(x=>X.PORQUE_FORA[x.id]).join(' ');
+    else if(falta.some(x=>x.z==='verde'))msg=erros?`Falta algo que pesa muito: ${nomes(falta.filter(x=>x.z==='verde'))}.`:'Falta uma das três tarefas que mais pesam nesta sexta. O que Júnior não pode deixar de entregar?';
+    else if(falta.length)msg=`Ainda cabe mais. O que a equipe espera de Júnior neste dia? ${erros?`Falta: ${nomes(falta)}.`:''}`;
+    else if(zona.length)msg=erros?'As três tarefas difíceis ficam das 8h às 11h. Reunião e e-mails, nas casas amarelas. Conferir a presença, à tarde.':`Tudo o que importa entrou, mas o horário pode melhorar: ${nomes(zona)}. Quanta energia cada tarefa pede?`;
+    else if(sapo)msg='Quase. Entre as três difíceis, qual Júnior vem adiando? Comece por ela.';
+    if(msg){erros++;S.tocar('falha');P.tremer();await dizer(msg.trim());continue}
+    $('pronto').hidden=true;P.reenquadrar();E.agenda=Object.fromEntries(bs.filter(x=>x.casaI>=0).map(x=>[x.id,x.casaI]));S.tocar('perfeito');bs.filter(x=>x.z==='verde').forEach(P.festejar);pontuar(23,12*fator[Math.min(erros,2)]);
+    await dizer(`O mais difícil vem primeiro, o que é leve fica para depois, e sobram ${16-total()} casas livres. É um bom plano.`);
+    await dizer('O relatório vai para a lista geral, com data. O arquivo pode esperar. E o convite sem pauta recebe um não gentil.');return}
+}
+async function levar(){
+  amanhecer();P.rel.hora(8.5);topo(5,'2 de 3: Antes de se concentrar');const q=montarQuadro('Bloco do módulo 1',4,X.LEVAR.map(a=>[a[0],a[1]]),.6,['Primeira escolha','Segunda escolha','Terceira escolha','Quarta escolha'],2.7);
+  await painel('<h2>Sexta, 8h30</h2><p>O feedback já foi. Agora vem a revisão do módulo.</p><p>Escolha as quatro peças que vão proteger esse bloco. A ordem não conta.</p>',[['Escolher','forte']]);
+  for(let tent=0;;tent++){await q.vez();const mas=q.vagas.filter(p=>!X.LEVAR_CERTO.includes(p.id));
+    if(!mas.length){S.tocar('perfeito');q.vagas.forEach(P.festejar);pontuar(24,6*fator[Math.min(tent,2)]);await dizer('Uma meta clara, uma tela só, o celular longe e pausas com hora marcada. O bloco está protegido.');return}
+    for(const p of mas){q.tira(p);devolver(p,'falha')}await quieto();await dizer(mas.map(p=>X.LEVAR.find(a=>a[0]===p.id)[2]).join(' ')+(tent?' O bloco precisa de uma meta, um lugar para o celular, uma tela e uma regra de pausa.':''))}
+}
+async function oDia(){
+  topo(5,'');const guardada=E.agenda||X.AGENDA_SEXTA,q=mesaAgenda('3 de 3: O dia acontece',0);for(const b of q.junta(X.BLOCOS_SEXTA.filter(b=>b[0]in guardada)))q.fixa(b,guardada[b.id]);q.dispor();teclas([]);
+  await painel('<h2>O dia acontece</h2><p>O plano está pronto. Agora vêm as surpresas.</p>',[['Começar o dia','forte']],{baixo:true});
+  let soma=0;const N=X.SURPRESAS.length;for(const[n,[h,caso,ops,novos,pede]]of X.SURPRESAS.entries()){
+    $('conta').textContent=`3 de 3: surpresa ${n+1} de ${N}`;P.rel.hora(h);S.tocar('mensagem');soma+=await escolher(`<p>${caso}</p><p>O que Júnior faz agora?</p>`,ops);if(!novos)continue;
+    const l=q.junta(novos);await dizer(pede);while(l.some(b=>b.casaI<0)){const{b}=await q.proxima();if(b.casaI>=0){S.tocar('perfeito');P.festejar(b)}await quieto()}
+    for(const b of l)q.fixa(b,b.casaI);q.dispor();teclas([]);$('conta').textContent=`3 de 3: surpresa ${n+1} de ${N}`;await dizer(n===1?'A revisão continua no mesmo dia, só que em outro horário.':`Os números ficam para as ${hhmm(l[0].casaI)}, e nada precisou sair da agenda.`)}
+  pontuar(25,12*soma/N);
+}
 /* ---------- abertura e fim ---------- */
 const pagina=(tit,itens,ok)=>M.lista(tit,itens,ok,3.86,5.86);
 function porLivro(tex,aberto){P.limpar();const l=P.livro(tex,aberto);P.fase(r=>r?[aberto?-2.9:-2.4,aberto?2.9:2.4,0,6.3]:[-6.3,3,0,6.3]);teclas([]);P.ev.toqueLivro=()=>{};return l}
@@ -215,7 +262,7 @@ async function abertura(){
   const tem=E.fase>0&&!E.fim,bs=[...(tem?['Continuar de onde parei','Começar do início']:['Abrir o livro']),'Escolher o dia'];
   let r=bs[await painel(`<h2>A semana do Júnior</h2><p>${tem?'Sua partida está guardada.':'Um dia que deu errado, e você no lugar dele. Toque no livro para abrir.'}</p>`,bs.map((b,i)=>[b,i?'':'forte']),{baixo:true})];
   S.iniciar();P.contar();
-  if(r==='Escolher o dia'){const d=await painel('<h2>Que dia você quer jogar?</h2>',[['Segunda: prioridades'],['Terça: energia'],['Quarta: tempo'],['Quinta: foco']],{baixo:true});if(d){E.fase=FIM[d];E.dia=d+1;E.fim=false;for(const k in E.pts)if(k>E.fase)delete E.pts[k];salvar();await abrirLivro(l);return}r=''}
+  if(r==='Escolher o dia'){const d=await painel('<h2>Que dia você quer jogar?</h2>',[['Segunda: prioridades'],['Terça: energia'],['Quarta: tempo'],['Quinta: foco'],['Sexta: tudo junto']],{baixo:true});if(d){E.fase=FIM[d];E.dia=d+1;E.fim=false;for(const k in E.pts)if(k>E.fase)delete E.pts[k];salvar();await abrirLivro(l);return}r=''}
   if(tem&&r.startsWith('Continuar')){await abrirLivro(l);amanhecer();return}
   E={fase:0,dia:1,fim:false,pts:{},volta:{},plano:E.plano||{}};salvar();await abrirLivro(l);topo(1,'18h');
   for(const t of X.ABERTURA)await painel(`<p>${t}</p>`,undefined,{baixo:true});
@@ -225,26 +272,32 @@ async function abertura(){
 async function abreTerca(){P.tema(2);amanhecer();topo(2,'8h');porLivro(pagina('Terça-feira',X.FEITO_TERCA.map(()=>'?'),[]),true);for(const t of X.ABRE_TERCA)await painel(`<p>${t}</p>`,undefined,{baixo:true})}
 async function abreQuarta(){P.tema(3);P.luz(1);P.rel.hora(8+1/3);topo(3,'8h20');porLivro(pagina('Quarta-feira',X.LISTA_RUIM,[]),true);for(const t of X.ABRE_QUARTA)await painel(`<p>${t}</p>`,undefined,{baixo:true})}
 async function abreQuinta(){P.tema(4);amanhecer();topo(4,'8h');porLivro(pagina('Quinta-feira',X.PAGINA_QUINTA,[1,3,5]),true);const t=[...X.ABRE_QUINTA];if(E.volta.quinta)t[0]+=` O bloco que ficou de ontem, ${E.volta.quinta.toLowerCase().replace('davi','Davi')}, já tem horário: às 11h.`;for(const x of t)await painel(`<p>${x}</p>`,undefined,{baixo:true})}
+async function abreSexta(){P.tema(5);P.luz(.55);P.rel.hora(17);topo(5,'Na véspera, 17h');porLivro(pagina('Para sexta-feira',X.PAGINA_SEXTA,[]),true);for(const x of X.ABRE_SEXTA)await painel(`<p>${x}</p>`,undefined,{baixo:true})}
 async function resultado(dia){
   const{feitos,ate:hf,max,prox}=DIA[dia];porLivro(pagina(X.DIAS[dia],feitos,[0,1,2,3,4]),true);await new Promise(f=>P.transicao(1.6,k=>{P.luz(1-k*.75);P.rel.hora(8+(hf-8)*k)},f));S.tocar('pronto');topo(dia,hf+'h');
   let s=0;for(let k=FIM[dia-1]+1;k<=FIM[dia];k++)s+=E.pts[k]||0;const p=Math.round(s),nivel=p>=max*.8?'Jogo virado':p>=max*.5?'Virada em andamento':'Ocupado, ainda não produtivo';
-  const v=[];if(dia===1){v.push('No primeiro dia, Júnior fez uma das cinco ações. Desta vez, cuidou das duas urgências e das três prioridades, e saiu às 17h.');if(E.volta.instrutores)v.push('Os instrutores ficaram fora da sua primeira escolha. Eles voltam na quarta, como urgência.');if(E.volta.davi)v.push('Seu primeiro impulso foi aceitar o pedido do Davi. Ele volta na quarta e ocupa uma hora.')}
+  const v=[];let cab=`<h2>${nivel}</h2><p class="pontos">${p} de ${max}</p>`;if(dia===1){v.push('No primeiro dia, Júnior fez uma das cinco ações. Desta vez, cuidou das duas urgências e das três prioridades, e saiu às 17h.');if(E.volta.instrutores)v.push('Os instrutores ficaram fora da sua primeira escolha. Eles voltam na quarta, como urgência.');if(E.volta.davi)v.push('Seu primeiro impulso foi aceitar o pedido do Davi. Ele volta na quarta e ocupa uma hora.')}
   else if(dia===2)v.push('Miguel não ganhou nenhuma hora a mais. Só pôs cada tarefa no horário certo e passou a recuperar a energia que gastava.','E você: em que horário rende mais? O que costuma colocar nele?');
   else if(dia===3)v.push('O dia teve dois imprevistos, e as prioridades ficaram de pé. A folga não é tempo perdido: é o que protege o plano.','E você: quanto do seu dia fica livre? O que sairia da sua agenda?');
-  else v.push('Júnior terminou as quatro páginas às 9h30. O que mudou foi o que ele deixou longe da mesa.','E você: o que mais tira seu foco? Onde fica seu celular quando precisa se concentrar?');
-  return painel(`<h2>${nivel}</h2><p class="pontos">${p} de ${max}</p>${v.map(t=>`<p>${t}</p>`).join('')}`,[['Montar meu plano','forte'],...(prox?[[`Seguir para a ${prox}`]]:[])],{baixo:true});
+  else if(dia===4)v.push('Júnior terminou as quatro páginas às 9h30. O que mudou foi o que ele deixou longe da mesa.','E você: o que mais tira seu foco? Onde fica seu celular quando precisa se concentrar?');
+  else{v.push('Na segunda original, Júnior fez uma de cinco tarefas e terminou esgotado. Nesta sexta, entregou as três prioridades, atendeu a diretoria e ainda sobrou energia.');
+    // a semana inteira só aparece para quem jogou todos os dias
+    if([...Array(25)].every((_,i)=>E.pts[i+1]!==undefined)){const soma=(a,b)=>{let t=0;for(let k=a;k<=b;k++)t+=E.pts[k];return t},tot=Math.round(soma(1,25)),c=[1,2,3,4].map(d=>[X.COMPONENTES[d],soma(FIM[d-1]+1,FIM[d])/DIA[d].max]).sort((a,b)=>b[1]-a[1]);
+      cab=`<h2>${tot>=80?'Jogo virado':tot>=50?'Virada em andamento':'Semana ocupada, ainda não produtiva'}</h2><p class="pontos">${tot} de 100</p>`;v.unshift(`Você completou a semana. Só a sexta valeu ${p} de ${max}.${c[0][1]-c[3][1]>.05?` Seu ponto forte foi ${c[0][0]}. Vale rever ${c[3][0]}.`:''}`)}
+    v.push('E você: prioridade, energia, tempo ou foco. Qual deles mais falta na sua semana?')}
+  return painel(`${cab}${v.map(t=>`<p>${t}</p>`).join('')}`,[['Montar meu plano','forte'],...(prox?[[`Seguir para a ${prox}`]]:[])],{baixo:true});
 }
 async function plano(){
   topo('Seu amanhã','');const c=E.plano;const val=k=>esc(c[k]||'');
-  const texto=()=>{const n=[c.p1,c.p2,c.p3].map(x=>(x||'').trim());return['Meu plano para amanhã','',...n.map((t,i)=>t&&`${i+1}. ${t}${c.sapo===String(i+1)?' (meu sapo: começo por aqui)':''}`),c.hora&&`Meu horário nobre: ${c.hora}`,c.folga&&`Livre para imprevistos: ${c.folga}`,c.foco&&`Na hora do foco, meu celular fica: ${c.foco}`,c.evitar&&`Urgência que posso evitar: ${c.evitar}`,c.nao&&`Vou dizer não a: ${c.nao}`].filter((x,i)=>x||i===1).join('\n')};
+  const texto=()=>{const n=[c.p1,c.p2,c.p3].map(x=>(x||'').trim());return['Meu plano para amanhã','',...n.map((t,i)=>t&&`${i+1}. ${t}${c.sapo===String(i+1)?' (meu sapo: começo por aqui)':''}`),c.hora&&`Meu horário nobre: ${c.hora}`,c.folga&&`Livre para imprevistos: ${c.folga}`,c.foco&&`Na hora do foco, meu celular fica: ${c.foco}`,c.papeis&&`Papéis da minha vida que isso atende: ${c.papeis}`,c.obst&&`O que pode atrapalhar: ${c.obst}`,c.saida&&`Se acontecer, eu vou: ${c.saida}`,c.evitar&&`Urgência que posso evitar: ${c.evitar}`,c.nao&&`Vou dizer não a: ${c.nao}`].filter((x,i)=>x||i===1).join('\n')};
   const f=painel(`<h2>Agora, o seu dia</h2><p>No fim de amanhã, que três coisas você quer ter realizado?</p>
 <label for="p1">Primeira</label><input id="p1" maxlength="90" autocomplete="off" value="${val('p1')}"><label for="p2">Segunda</label><input id="p2" maxlength="90" autocomplete="off" value="${val('p2')}"><label for="p3">Terceira</label><input id="p3" maxlength="90" autocomplete="off" value="${val('p3')}">
 <label for="sapo">Qual delas é o seu sapo?</label><select id="sapo"><option value="">Escolher</option><option value="1">A primeira</option><option value="2">A segunda</option><option value="3">A terceira</option></select>
-${E.fase>5?`<label for="hora">Em que horário você rende mais?</label><input id="hora" maxlength="40" autocomplete="off" value="${val('hora')}">`:''}${E.fase>11?`<label for="folga">Que horário vai ficar livre para imprevistos?</label><input id="folga" maxlength="40" autocomplete="off" value="${val('folga')}">`:''}${E.fase>16?`<label for="foco">Onde vai ficar seu celular na hora do foco?</label><input id="foco" maxlength="60" autocomplete="off" value="${val('foco')}">`:''}<label for="evitar">Que urgência você pode evitar? (opcional)</label><input id="evitar" maxlength="90" autocomplete="off" value="${val('evitar')}"><label for="nao">A que você precisa dizer não? (opcional)</label><input id="nao" maxlength="90" autocomplete="off" value="${val('nao')}">
+${E.fase>5?`<label for="hora">Em que horário você rende mais?</label><input id="hora" maxlength="40" autocomplete="off" value="${val('hora')}">`:''}${E.fase>11?`<label for="folga">Que horário vai ficar livre para imprevistos?</label><input id="folga" maxlength="40" autocomplete="off" value="${val('folga')}">`:''}${E.fase>16?`<label for="foco">Onde vai ficar seu celular na hora do foco?</label><input id="foco" maxlength="60" autocomplete="off" value="${val('foco')}">`:''}${E.fase>22?`<label for="papeis">Que papéis da sua vida essas três atendem? Por exemplo: profissional, mãe, estudante.</label><input id="papeis" maxlength="90" autocomplete="off" value="${val('papeis')}"><label for="obst">O que pode atrapalhar?</label><input id="obst" maxlength="90" autocomplete="off" value="${val('obst')}"><label for="saida">Se acontecer, o que você vai fazer?</label><input id="saida" maxlength="90" autocomplete="off" value="${val('saida')}">`:''}<label for="evitar">Que urgência você pode evitar? (opcional)</label><input id="evitar" maxlength="90" autocomplete="off" value="${val('evitar')}"><label for="nao">A que você precisa dizer não? (opcional)</label><input id="nao" maxlength="90" autocomplete="off" value="${val('nao')}">
 <p id="aviso" role="status"></p>`,[['Copiar meu plano','forte'],['Terminar']],{validar:i=>{if(i)return true;const t=texto(),a=$('aviso');if(!c.p1?.trim()){a.textContent='Escreva pelo menos a primeira.';$('p1').focus();return false}
     const ok=()=>a.textContent='Plano copiado. Cole nas suas notas ou mande para você mesmo.',nao=()=>{const x=document.createElement('textarea');x.value=t;x.style.cssText='position:fixed;opacity:0';document.body.append(x);x.select();let r=false;try{r=document.execCommand('copy')}catch{}x.remove();r?ok():a.textContent='Não consegui copiar neste aparelho. Tire uma foto da tela para guardar.'};
     navigator.clipboard?.writeText?navigator.clipboard.writeText(t).then(ok,nao):nao();return false}});
-  $('sapo').value=c.sapo||'';for(const k of['p1','p2','p3','sapo','hora','folga','foco','evitar','nao'])if($(k))$(k).oninput=e=>{c[k]=e.target.value;salvar()};
+  $('sapo').value=c.sapo||'';for(const k of['p1','p2','p3','sapo','hora','folga','foco','papeis','obst','saida','evitar','nao'])if($(k))$(k).oninput=e=>{c[k]=e.target.value;salvar()};
   await f;
 }
 async function convite(){
@@ -253,11 +306,12 @@ async function convite(){
   await f;
 }
 // FIM[d]: número do último desafio de cada dia
-const FIM=[0,5,11,16,22],DIA=[null,
+const FIM=[0,5,11,16,22,25],DIA=[null,
   {fs:[classificar,soTres,oSapo,aOrdem,pedidoDavi],feitos:X.DEPOIS,ate:17,max:15,prox:'terça'},
   {fs:[horarioNobre,zonas,pausaBoa,cochilo,noite,estresse],abre:abreTerca,feitos:X.FEITO_TERCA,ate:18,max:15,prox:'quarta'},
   {fs:[listaRuim,montarAgenda,pararOuSeguir,cincoEmails,direcao],abre:abreQuarta,feitos:X.FEITO_QUARTA,ate:17,max:20,prox:'quinta'},
-  {fs:[pastas,preparar,pomodoros,retomar,juntar,acimaDaConta],abre:abreQuinta,feitos:X.FEITO_QUINTA,ate:17,max:20}];
+  {fs:[pastas,preparar,pomodoros,retomar,juntar,acimaDaConta],abre:abreQuinta,feitos:X.FEITO_QUINTA,ate:17,max:20,prox:'sexta'},
+  {fs:[planejar,levar,oDia],abre:abreSexta,feitos:X.FEITO_SEXTA,ate:17,max:30}];
 async function partida(){
   await abertura();
   for(;;){const d=DIA[E.dia],i0=FIM[E.dia-1];if(E.fase<=i0&&d.abre)await d.abre();else{P.tema(E.dia);amanhecer()}
@@ -269,7 +323,7 @@ async function comecar(){
   await Promise.all(['700 40px Barlow','500 40px Barlow'].map(f=>document.fonts.load(f)));P=criarPalco($('cena'));
   P.ev.podePegar=()=>!!resolver&&$('fala').hidden&&$('painel').hidden;P.ev.toqueSapo=(sinal='sapo')=>{if(resolver&&$('fala').hidden&&$('painel').hidden&&!P.ocupado()){S.tocar(sinal==='sapo'?'sapo':'encaixe');dizer(X.SEGREDOS[sinal])}};
   const guarda=f=>(...a)=>{if(resolver&&$('fala').hidden&&$('painel').hidden)f(...a)};let alvoF=()=>{};Object.defineProperty(P.ev,'toqueAlvo',{get:()=>alvoF,set:f=>{alvoF=guarda(f)}});
-  P.margens(r=>{const seg=$('seguro').offsetHeight+14,b=!$('painel').hidden&&$('painel').className==='baixo';return b?r?[8,Math.min(innerHeight*.66,caixa.offsetHeight+24),8]:[Math.min(innerWidth*.55,Math.max(caixa.offsetWidth+36,Math.min(innerWidth*.45,440))),14,8]:[8,seg,8]});
+  P.margens(r=>{const seg=$('seguro').offsetHeight+14+($('pronto').hidden?0:$('pronto').offsetHeight+4),b=!$('painel').hidden&&$('painel').className==='baixo';return b?r?[8,Math.min(innerHeight*.66,caixa.offsetHeight+24),8]:[Math.min(innerWidth*.55,Math.max(caixa.offsetWidth+36,Math.min(innerWidth*.45,440))),14,8]:[8,seg,8]});
   let som=true;$('som').onclick=()=>{som=!som;S.alternar(som);$('som').setAttribute('aria-pressed',som)};
   P.aoEfeitos(v=>$('efeitos').setAttribute('aria-pressed',v));$('efeitos').onclick=()=>P.efeitos(!P.qual,true);
   document.addEventListener('visibilitychange',()=>S.pausar(document.hidden));$('cena').addEventListener('webglcontextlost',e=>{e.preventDefault();$('erro').hidden=false});$('cena').addEventListener('webglcontextrestored',()=>$('erro').hidden=true);

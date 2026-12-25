@@ -1,7 +1,7 @@
 // Conteúdo da segunda-feira. Páginas do livro entre parênteses nos comentários.
 export const LIVRO='https://www.fabiovargassouza.com.br/vire-o-jogo/';
 export const ANTES=['Renegociar com o fornecedor','Fechar o módulo 1','Confirmar os instrutores','Relatório semanal','Reservar a sala'];
-export const DIAS=[null,'Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira'];
+export const DIAS=[null,'Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira'];
 export const DEPOIS=['Relatório semanal','Levantamento da Juliana','Renegociar com o fornecedor','Avançar no módulo 1','Confirmar os instrutores'];
 export const ABERTURA=[ // p. 11-12
  'São 18h de segunda-feira. Júnior coordena um projeto de capacitação e tinha planejado cinco ações para hoje.',
@@ -91,8 +91,8 @@ export const METRICA=[ // p. 89
  ['Vou trabalhar no módulo todos os dias até sexta e conto para você como as coisas estão andando.',0,'Trabalhar todo dia é bom, mas não mostra se o ritmo basta para terminar na sexta.']];
 export const FEITO_QUARTA=['Lista curta, feita na véspera','Agenda com folga','E-mails com hora para acabar','Caixa de entrada resolvida','Meta de 4 páginas por dia'];
 
-export const CONVITE=[null,['Prioridade é só o começo','O livro completa o ciclo: energia para render, tempo com folga e foco para terminar o que importa.'],['Você já tem metade do ciclo','Prioridade e energia já estão na mesa. O livro completa com tempo e foco.'],['Falta uma peça do ciclo','Prioridade, energia e tempo já estão na mesa. O livro completa com o foco.'],['Você percorreu o ciclo','Prioridade, energia, tempo e foco já estão na mesa. O livro aprofunda cada um deles.']];
-export const SEGREDOS={sapo:'Você achou o sapo. Se houver dois para comer, comece pelo mais feio e mais gordo.',semaforo:'Você achou o semáforo. Verde, amarela e vermelha: são as três zonas de energia do dia.',ampulheta:'Você achou a ampulheta. Pela Lei de Parkinson, o trabalho cresce até ocupar todo o tempo que você dá a ele.',tomate:'Você achou o tomate. Em italiano, tomate é “pomodoro”. A técnica ganhou esse nome por causa de um cronômetro de cozinha como este.'};
+export const CONVITE=[null,['Prioridade é só o começo','O livro completa o ciclo: energia para render, tempo com folga e foco para terminar o que importa.'],['Você já tem metade do ciclo','Prioridade e energia já estão na mesa. O livro completa com tempo e foco.'],['Falta uma peça do ciclo','Prioridade, energia e tempo já estão na mesa. O livro completa com o foco.'],['Você percorreu o ciclo','Prioridade, energia, tempo e foco já estão na mesa. O livro aprofunda cada um deles.'],['A semana virou','Agora é a sua vez. O livro acompanha você nos quatro componentes, com o tempo que o jogo não tem.']];
+export const SEGREDOS={sapo:'Você achou o sapo. Se houver dois para comer, comece pelo mais feio e mais gordo.',semaforo:'Você achou o semáforo. Verde, amarela e vermelha: são as três zonas de energia do dia.',ampulheta:'Você achou a ampulheta. Pela Lei de Parkinson, o trabalho cresce até ocupar todo o tempo que você dá a ele.',tomate:'Você achou o tomate. Em italiano, tomate é “pomodoro”. A técnica ganhou esse nome por causa de um cronômetro de cozinha como este.',montanha:'Você achou a montanha. Um escalador contou que o melhor não é chegar ao topo, e sim viver a subida. O livro diz: curta o processo.'};
 
 /* ---------- quinta: foco ---------- */
 export const PAGINA_QUINTA=['Escrever o módulo','Ver as mensagens','Voltar ao módulo','Olhar as notícias','Voltar ao módulo','Responder ao grupo','Voltar ao módulo'];
@@ -137,3 +137,25 @@ export const DESAFIO=[ // p. 122
  ['Pode deixar comigo. Eu viro a noite, aprendo esse método sozinho e amanhã cedo entrego a análise.',0,'Sem dormir e sem dominar o método, o risco de erro é grande. E o módulo também vence amanhã.'],
  ['Essa parte de estatística não é comigo. Melhor procurar outra pessoa da equipe para fazer isso.',0,'Pode até ser verdade, mas a resposta não ajuda Juliana a resolver o problema.']];
 export const FEITO_QUINTA=['Informação no lugar certo','Meta clara: 4 páginas','Celular longe da vista','Três pomodoros protegidos','Prazo combinado com Juliana'];
+
+/* ---------- sexta: o ciclo completo ---------- */
+export const PAGINA_SEXTA=['Revisar o módulo 1','Dar um feedback difícil','Apresentar o piloto','Reunião da equipe','E-mails e mensagens','Conferir a presença','Relatório mensal','Arquivo morto','Reunião sem pauta'];
+export const ABRE_SEXTA=[
+ 'Quinta-feira, 17h. Antes de ir embora, Júnior planeja a sexta. Nove tarefas disputam o dia.',
+ 'O módulo 1 vence amanhã. A diretoria espera a apresentação do piloto. E há um feedback difícil, que ele vem adiando.',
+ 'Prioridade, energia, tempo e foco: agora valem os quatro juntos. O jogo não vai dizer que técnica usar.'];
+// [id, nome, casas, zonas em que rende, detalhe]; sem zona = não entra na sexta
+export const BLOCOS_SEXTA=[['relatorio','Relatório mensal',2,null,'1 hora, daqui a 2 semanas'],['modulo','Revisar o módulo 1',3,V,'1,5 horas, prazo: sexta'],['feedback','Feedback difícil',1,V],['pauta','Reunião sem pauta',2,null,'1 hora, convite'],['emails','E-mails e mensagens',1,A],['piloto','Apresentar o piloto',2,V],['arquivo','Arquivo morto',2,null,'1 hora, organizar'],['presenca','Conferir a presença',1,'vermelha amarela'],['reuniao','Reunião da equipe',2,A]];
+export const PORQUE_FORA={relatorio:'O relatório vence em duas semanas: fica na lista geral, com data.',pauta:'Reunião sem pauta: dá para recusar o convite.',arquivo:'O arquivo morto não traz resultado nenhum nesta semana.'};
+export const AGENDA_SEXTA={feedback:0,modulo:1,piloto:4,reuniao:6,presenca:8,emails:10}; // usada por quem retoma sem agenda guardada
+export const LEVAR=[ // p. 120-136
+ ['m1','Meta: deixar o módulo ótimo','“Ótimo” não diz quando parar.'],['cel','Celular na gaveta',''],['p1','Pausa só se cansar','Quando o cansaço aparece, o foco já caiu.'],['m2','Meta: revisar as 12 páginas',''],['g','Grupo aberto, sem som','Mesmo sem som, cada aviso na tela chama a atenção.'],['p2','Pausa de 5 minutos a cada 25',''],['tela','Só o módulo na tela',''],['p3','Notícias na hora da pausa','Notícia enche a cabeça em vez de descansar.']],LEVAR_CERTO=['cel','m2','p2','tela'];
+// [hora, situação, respostas, blocos novos para a agenda] p. 29, 48, 97 e 143
+export const SURPRESAS=[
+ [8+5/6,'8h50. Um colega avisa: o grupo de mensagens não para de apitar.',[['Olhar logo, pode ser sério',0,'Urgência de verdade chega por ligação ou por alguém na porta. O grupo pode esperar.'],['Deixar para o bloco de mensagens',1,'As mensagens já têm horário. A melhor hora do dia continua com as prioridades.'],['Sair do grupo de uma vez',0,'O problema não é o grupo, é a hora. Ele já reservou um bloco para isso.']]],
+ [9+2/3,'9h40. O sistema cai por uma hora, no meio da manhã. Vai faltar tempo para terminar a revisão do módulo.',[['Entregar o módulo sem terminar a revisão',0,'O módulo é prioridade do dia. O imprevisto muda o horário, não a importância.'],['Terminar a revisão em casa, à noite',0,'A agenda tem folga justamente para a noite continuar livre.'],['Passar o resto da revisão para a folga',1,'Ele muda o horário e mantém a prioridade. A agenda não quebra: ela se ajusta.']],[['resto1','Revisão: parte 1',1],['resto2','Revisão: parte 2',1]],'Ponha as duas partes da revisão em horários livres.'],
+ [10+5/6,'10h50. Juliana precisa de números para a diretoria ainda hoje. É uma hora de trabalho.',[['Aceitar e usar a folga da agenda',1,'É urgente, é importante e cabe. A folga existe para isso.'],['Cancelar a reunião da equipe',0,'Ainda há horários livres. Não é preciso derrubar um compromisso.'],['Dizer que hoje não dá',0,'O pedido é real e tem prazo hoje. E a agenda tem espaço.']],[['numeros','Números da diretoria',2]],'Ache uma hora livre para os números da diretoria.'],
+ [14,'14h. Davi volta a pedir ajuda e insiste. A turma dele começa em meia hora, e falta a lista de presença. Só Júnior tem o arquivo.',[['Dizer não, como na segunda',0,'Na segunda, Davi queria passar o trabalho dele. Agora ele depende de algo que só Júnior tem.'],['Ir até lá e resolver tudo por ele',0,'Davi só precisa do arquivo. O resto continua sendo trabalho dele.'],['Enviar o arquivo, são dois minutos',1,'Quando a pessoa insiste, vale pensar de novo. Desta vez, dois minutos destravam uma turma inteira.']]],
+ [16.75,'Fim da tarde. Tudo o que estava na agenda foi entregue, e ainda sobra um tempo.',[['Adiantar o relatório mensal',0,'Ele vence em duas semanas. Preencher cada minuto é voltar a ser ocupado, em vez de produtivo.'],['Encerrar o dia e descansar',1,'O tempo que sobra também é resultado. Produtividade serve para isto: ter vida fora do trabalho.'],['Abrir os e-mails mais uma vez',0,'Os e-mails já tiveram a hora deles. Abrir de novo só traz trabalho para segunda.']]]];
+export const FEITO_SEXTA=['Feedback dado, logo cedo','Módulo 1 entregue','Piloto apresentado','Diretoria atendida','Fim do dia com energia'];
+export const COMPONENTES=[null,'prioridade','energia','tempo','foco'];

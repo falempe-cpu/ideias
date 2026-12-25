@@ -276,9 +276,13 @@ Escolher meta, ambiente e pausas sem pistas iniciais.
 ### 5.3 O dia acontece
 1. **Juliana traz uma urgência real, de 2 casas.** Usar a folga.
 2. **O grupo de mensagens dispara no bloco verde.** Deixar para o bloco de mensagens.
-3. **Davi pede ajuda de novo e insiste:** sem a planilha de presença, que só Júnior tem, a turma dele não abre. Agora **vale ajudar**, enviando o arquivo em 2 minutos. A insistência pede reflexão, não um não automático (p. 29).
+3. **Davi pede ajuda de novo e insiste:** sem a lista de presença, que só Júnior tem, a turma dele não abre. Agora **vale ajudar**, enviando o arquivo em 2 minutos. A insistência pede reflexão, não um não automático (p. 29).
 4. **O sistema cai durante a revisão.** Reprogramar o bloco na segunda coluna da agenda, com 2 casas de folga (p. 97).
 5. **São 16h30, está tudo entregue e sobra tempo.** Encerrar e descansar. Preencher cada minuto é a mentalidade de realização (p. 48 e 143).
+
+No jogo, as surpresas seguem a ordem do dia: grupo, sistema, Juliana, Davi e fim da tarde. Nas duas que mudam a agenda, o jogador decide e depois encaixa os blocos nas casas livres.
+
+**Pontos:** plano 12, foco 6, surpresas 12.
 
 ### 5.4 O antes e o depois
 Segunda original: 1 de 5 e Júnior esgotado. Sexta do jogador: prioridades entregues, energia restante e a ligação entre as decisões e o resultado.
@@ -336,7 +340,7 @@ Não valem pontos; abrem uma curiosidade do livro.
 - **Mensagens:** aparecem após cada jogada e fecham no botão Continuar. Com a caixa fechada, nada cobre os blocos.
 - **Prova visual:** pasta `prova-visual`, com o desafio 3.2.
 - **Abertura:** o livro *Vire o Jogo* fica na mesa, com a capa original. Ao toque, ele abre e mostra a segunda-feira do Júnior. A capa volta no convite final.
-- **Jogo:** pasta `jogo`, com segunda, terça, plano do amanhã e convite. Os textos ficam em `src/textos.js`. O sapo e o semáforo já abrem suas curiosidades. Cada dia pronto mostra o resultado sobre 15 pontos. O botão "Escolher o dia" serve a aulas e palestras.
+- **Jogo:** pasta `jogo`, com os cinco dias, plano do amanhã e convite. Os textos ficam em `src/textos.js`. Os cinco objetos escondidos abrem suas curiosidades. Cada dia mostra o próprio resultado, e a sexta mostra o total de 100 para quem jogou a semana inteira. O botão "Escolher o dia" serve a aulas e palestras.
 - **Acessibilidade:** tema escuro, cores sempre acompanhadas de rótulo, texto ajustável, leitura por voz, uso por teclado e alternativa ao arrastar.
 - **Tecnologia:** um arquivo HTML, sem instalação nem cadastro, com progresso salvo no aparelho.
 
@@ -348,6 +352,6 @@ Não valem pontos; abrem uma curiosidade do livro.
 
 ## 14. Pendências
 
-- Construir a sexta e o roteiro do instrutor. De segunda a quinta está pronto em `jogo/`.
+- Escrever o roteiro do instrutor. Os cinco dias estão prontos em `jogo/`.
 - Fábio Vargas Souza valida o conteúdo, como autor.
 - Duração e dificuldade só se confirmam no piloto.
