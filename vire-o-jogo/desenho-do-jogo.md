@@ -352,6 +352,6 @@ Não valem pontos; abrem uma curiosidade do livro.
 
 ## 14. Pendências
 
-- Escrever o roteiro do instrutor. Os cinco dias estão prontos em `jogo/`.
+- Fazer o piloto e ajustar os tempos do roteiro do instrutor. O jogo e o roteiro estão prontos; veja `ficha-de-passagem.md`.
 - Fábio Vargas Souza valida o conteúdo, como autor.
 - Duração e dificuldade só se confirmam no piloto.
