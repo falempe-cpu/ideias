@@ -32,6 +32,15 @@ export function criarPalco(cv){
     cx.rotation.x=-.75;cx.position.set(0,.42,.3);g.add(cx);return g}
   const ampulheta=criarAmpulheta(false);ampulheta.visible=false;cena.add(ampulheta);
   function ampulhetaGrande(x,z,esc){const o=criarAmpulheta(true);o.position.set(x,0,z);o.scale.setScalar(esc);grupo.add(o);ampulheta.visible=rel.raiz.visible=false;return o}
+  // tomate (quinta): o cronômetro de cozinha que deu nome ao pomodoro
+  function criarTomate(){const g=new T.Group(),ge=new T.SphereGeometry(.6,64,44),a=ge.attributes.position,q=new T.Vector3();
+    for(let i=0;i<a.count;i++){q.fromBufferAttribute(a,i);const f=Math.atan2(q.z,q.x),r=Math.hypot(q.x,q.z)/.6,k=1+.022*Math.cos(f*5+Math.sin(f*2)*.5)*r;a.setXYZ(i,q.x*k*1.08,q.y*.8-(q.y>0?.16*Math.exp(-r*r*9):0),q.z*k*1.08)}ge.computeVertexNormals();
+    const pele=new T.MeshPhysicalMaterial({color:0xb3200f,roughness:.3,clearcoat:.8,clearcoatRoughness:.15}),verde=new T.MeshPhysicalMaterial({color:0x3f6b2a,roughness:.6}),creme=new T.MeshPhysicalMaterial({color:0xf6e9cf,roughness:.6}),cx=new T.Group();cx.position.y=.52;cx.rotation.x=.12;g.add(cx);add(ge,pele,0,0,0,cx);
+    add(new T.TorusGeometry(.665,.012,10,72).rotateX(Math.PI/2),latao,0,0,0,cx);for(let i=0;i<30;i++){const m=add(new T.BoxGeometry(.014,i%5?.05:.1,.014),creme,0,0,0,cx),f=i*Math.PI/15;m.position.set(Math.cos(f)*.672,i%5?-.055:-.08,Math.sin(f)*.672);m.castShadow=false}
+    for(let i=0;i<6;i++){const f=i*Math.PI/3,l=add(new T.SphereGeometry(.17,16,10),verde,Math.cos(f)*.21,.385,Math.sin(f)*.21,cx);l.scale.set(1.7,.16,.4);l.rotation.set(0,-f,.1,'YXZ')}add(new T.CylinderGeometry(.03,.045,.2,12),verde,.01,.46,0,cx).rotation.z=-.2;return g}
+  const tomate=criarTomate();tomate.visible=false;cena.add(tomate);
+  function tomateGrande(x,z,esc){const o=criarTomate();o.position.set(x,0,z);o.scale.setScalar(esc);grupo.add(o);tomate.visible=false;return o}
+  function canecaGrande(x,z,esc){const o=can.clone();o.position.set(x,0,z);o.scale.setScalar(esc);grupo.add(o);can.visible=false;return o}
   // agenda de 16 casas: 8h às 12h e 13h às 17h
   const AG={PW:3.3,LN:.6,TOPO:.62,PH:5.58,z0:.77};
   function agenda(zonas){const{PW,LN,TOPO,PH}=AG,g=new T.Group(),px=[-(PW/2+.03),PW/2+.03];g.position.set(0,0,PH/2+.15);add(new RoundedBoxGeometry(PW*2+.46,.09,PH+.3,4,.04),M.couro(),0,.045,0,g);
@@ -52,9 +61,9 @@ export function criarPalco(cv){
   // peças e alvos da fase
   let temaAtual=1,pecas=[],alvos=[],extras=[],grupo=new T.Group();cena.add(grupo);
   const descarta=o=>o.traverse(m=>{if(m.isMesh){m.geometry.dispose();for(const x of[].concat(m.material))if(![latao,bordo,couro].includes(x)){if(x.map!==texCapa&&x.map!==texPag)x.map?.dispose();x.dispose()}}});
-  function limpar(){ev.mira=null;descarta(grupo);cena.remove(grupo);grupo=new T.Group();cena.add(grupo);pecas=[];alvos=[];extras=[];livroObj=null;ampulheta.visible=temaAtual===3;relMovel=rel;rel.raiz.visible=true;pecaSapo.an=null;pecaSapo.alvo=-1;pecaSapo.g.scale.setScalar(1)}
+  function limpar(){ev.mira=null;descarta(grupo);cena.remove(grupo);grupo=new T.Group();cena.add(grupo);pecas=[];alvos=[];extras=[];livroObj=null;ampulheta.visible=temaAtual===3;tomate.visible=temaAtual===4;can.visible=true;relMovel=rel;rel.raiz.visible=true;pecaSapo.an=null;pecaSapo.alvo=-1;pecaSapo.g.scale.setScalar(1)}
   function peca(id,texto,sub,w,h){const g=new T.Group();add(new RoundedBoxGeometry(w,.3,h,4,.05),bordo,0,0,0,g);const t=add(new T.PlaneGeometry(w-.14,h-.06).rotateX(-Math.PI/2),new T.MeshPhysicalMaterial({map:M.rotulo(texto,sub,w-.14,h-.06),transparent:true,roughness:.6,polygonOffset:true,polygonOffsetFactor:-2}),0,.153,0,g);t.castShadow=false;for(const s of[-1,1])add(new T.BoxGeometry(.05,.306,h-.09),latao,s*(w/2-.03),0,0,g);
-    grupo.add(g);const p={id,texto,g,w,h,origem:new T.Vector3(),alvo:-1,an:null,solta:true,base:.151};pecas.push(p);return p}
+    grupo.add(g);const p={id,texto,sub,g,w,h,origem:new T.Vector3(),alvo:-1,an:null,solta:true,base:.151};pecas.push(p);return p}
   function folha(w,h,tex,x,z){const g=new T.Group();add(new RoundedBoxGeometry(w+.24,.08,h+.24,4,.035),couro,0,.04,0,g);const f=add(new T.PlaneGeometry(w,h).rotateX(-Math.PI/2),new T.MeshPhysicalMaterial({map:tex,roughness:.8}),0,YT-.045,0,g);f.castShadow=false;for(const s of[-1,1]){add(new T.BoxGeometry(w+.1,.05,.045),latao,0,.1,s*(h/2+.02),g);add(new T.BoxGeometry(.045,.05,h+.1),latao,s*(w/2+.02),.1,0,g)}g.position.set(x,0,z);grupo.add(g);const o={g,w,h,trocar(t){f.material.map.dispose();f.material.map=t;f.material.needsUpdate=true}};extras.push(o);return o}
   function celular(tex,w,h){const g=new T.Group();add(new RoundedBoxGeometry(w+.22,.2,h+.3,6,.09),new T.MeshPhysicalMaterial({color:0x15171a,metalness:.7,roughness:.25,clearcoat:1}),0,.1,0,g);const t=add(new T.PlaneGeometry(w,h).rotateX(-Math.PI/2),new T.MeshPhysicalMaterial({map:tex,emissiveMap:tex,emissive:0xffffff,emissiveIntensity:.35,roughness:.12,clearcoat:1}),0,.203,0,g);t.castShadow=false;grupo.add(g);return g}
   const brilhoAlvo=add(new T.BoxGeometry(1,.02,1),new T.MeshBasicMaterial({color:0xffe2a0,transparent:true,opacity:.5,depthWrite:false}));brilhoAlvo.castShadow=false;brilhoAlvo.visible=false;
@@ -72,7 +81,7 @@ export function criarPalco(cv){
   // dispor(retrato) posiciona a fase e devolve o retângulo útil [x0,x1,z0,z1]
   function reenquadrar(){const[x0,x1,z0,z1]=dispor(retrato);
     if(retrato){rel.raiz.position.set(0,0,z0-1.35);can.position.set(2.65,0,z0-1.5);pecaSapo.casa=[-2.55,z0-1.05,.45]}else{rel.raiz.position.set(x0-1.8,0,z0+1.6);can.position.set(x0-2.7,0,z0+4.7);pecaSapo.casa=[x0-1.2,z0+4.2,.35]}
-    for(const o of[semaforo,ampulheta])o.position.set(pecaSapo.casa[0],0,pecaSapo.casa[1]);if(!pecaSapo.emJogo){sapo.position.set(pecaSapo.casa[0],0,pecaSapo.casa[1]);sapo.rotation.y=pecaSapo.casa[2]}
+    for(const o of[semaforo,ampulheta,tomate])o.position.set(pecaSapo.casa[0],0,pecaSapo.casa[1]);if(!pecaSapo.emJogo){sapo.position.set(pecaSapo.casa[0],0,pecaSapo.casa[1]);sapo.rotation.y=pecaSapo.casa[2]}
     const pts=[];for(const x of[retrato?x0:x0-3,x1])for(const z of[z0,z1])pts.push(new T.Vector3(x,.1,z));pts.push(new T.Vector3(0,0,z0-(retrato?1:.2)));if(retrato){const m=3.45;pts.push(new T.Vector3(-m,0,z0+1),new T.Vector3(m,0,z0+1))}
     enquadrar(pts,retrato?new T.Vector3(0,2.7,1):new T.Vector3(0,1.75,1),[document.querySelector('header').offsetHeight-14,...margens(retrato)]);if(!pronto){vis.p.copy(fim.p);vis.q.copy(fim.q);pronto=true}}
   function fase(f){dispor=f;reenquadrar()}
@@ -83,7 +92,7 @@ export function criarPalco(cv){
   const raio=new T.Raycaster(),pl=new T.Plane(new T.Vector3(0,1,0),-1),m2=new T.Vector2(),ponto=new T.Vector3(),desl=new T.Vector3(),meta=new T.Vector3();let pego=null,ini=null;const ev={podePegar:()=>true,pegar(){},soltar(){},toque(){},toqueAlvo(){},toqueSapo(){},toqueLivro(){}};
   const mira=e=>{m2.set(e.clientX/W*2-1,1-e.clientY/H*2);raio.setFromCamera(m2,cam)},raizDe=o=>{while(o&&!o.userData.raiz&&o.parent!==grupo&&o.parent!==cena)o=o.parent;return o};
   const alvoEm=(x,z,folga=.25)=>{let m=-1,md=9e9;alvos.forEach((a,i)=>{if(a.off)return;const dx=Math.abs(x-a.x),dz=Math.abs(z-a.z);if(dx<a.w/2+folga&&dz<a.h/2+folga){const d=dx+dz;if(d<md){md=d;m=i}}});return m};
-  cv.addEventListener('pointerdown',e=>{if(pego)return;mira(e);const todas=[...pecas.filter(p=>p.g.visible),pecaSapo,{g:semaforo,sinal:'semaforo'},{g:ampulheta,sinal:'ampulheta'},...(livroObj?[{g:livroObj.g,livro:true}]:[])].filter(p=>p.g.visible),o=raio.intersectObjects(todas.map(p=>p.g),true)[0],rz=o&&raizDe(o.object),p=todas.find(p=>p.g===rz);ini=[e.clientX,e.clientY];
+  cv.addEventListener('pointerdown',e=>{if(pego)return;mira(e);const todas=[...pecas.filter(p=>p.g.visible),pecaSapo,{g:semaforo,sinal:'semaforo'},{g:ampulheta,sinal:'ampulheta'},{g:tomate,sinal:'tomate'},...(livroObj?[{g:livroObj.g,livro:true}]:[])].filter(p=>p.g.visible),o=raio.intersectObjects(todas.map(p=>p.g),true)[0],rz=o&&raizDe(o.object),p=todas.find(p=>p.g===rz);ini=[e.clientX,e.clientY];
     if(p?.livro)ev.toqueLivro();else if(p?.sinal)ev.toqueSapo(p.sinal);else if(p&&(p!==pecaSapo||p.emJogo)&&p.solta&&!p.an&&ev.podePegar(p)){pl.constant=-o.point.y;raio.ray.intersectPlane(pl,ponto);desl.copy(p.g.position).sub(ponto);desl.y=0;if(e.pointerType==='touch')desl.z-=.3;cv.setPointerCapture(e.pointerId);pego=p;p.antes=p.alvo;meta.copy(p.g.position);meta.y=p.base+.7;pl.constant=-.6;S.tocar('pegar');cv.classList.add('pegando');ev.pegar(p)}
     else if(p===pecaSapo&&!p.emJogo)ev.toqueSapo();else if(!p||!p.solta){pl.constant=-YT;if(raio.ray.intersectPlane(pl,ponto)){const a=alvoEm(ponto.x,ponto.z,0);if(a>=0)ev.toqueAlvo(a)}}});
   cv.addEventListener('pointermove',e=>{if(!pego)return;mira(e);if(raio.ray.intersectPlane(pl,ponto)){meta.x=ponto.x+desl.x;meta.z=ponto.z+desl.z}});
@@ -104,7 +113,7 @@ export function criarPalco(cv){
     const F=pos.fim;F.flare.value=((calmo?.3:.42+clarao*.7)+(1-dia)*.25)*(retrato?.55:1);F.sol.value.set(T.MathUtils.lerp(.95,retrato?.04:.12,dia),1);F.t.value=calmo?0:tt%10;
     if(api.desenhar)pos.render(cena,cam);else cena.updateMatrixWorld()}
   function efeitos(v,m){if(m){manual=true;teto=2}qual=v;arrumar();aoEfeitos(v)}
-  const api={desenhar:true,livro,despertador,bloco,tema(d){temaAtual=d;sapo.visible=d===1;semaforo.visible=d===2;ampulheta.visible=d===3},agenda,ampulhetaGrande,T,cena,rel,sapo:pecaSapo,ev,limpar,peca,folha,celular,fase,mover,casa,festejar,luz,efeitos,arrumar,reenquadrar,get alvos(){return alvos},set alvos(v){alvos=v},get pecas(){return pecas},get retrato(){return retrato},get qual(){return qual},get teto(){return teto},
+  const api={desenhar:true,livro,despertador,bloco,tema(d){temaAtual=d;sapo.visible=d===1;semaforo.visible=d===2;ampulheta.visible=d===3;tomate.visible=d===4},tomateGrande,canecaGrande,agenda,ampulhetaGrande,T,cena,rel,sapo:pecaSapo,ev,limpar,peca,folha,celular,fase,mover,casa,festejar,luz,efeitos,arrumar,reenquadrar,get alvos(){return alvos},set alvos(v){alvos=v},get pecas(){return pecas},get retrato(){return retrato},get qual(){return qual},get teto(){return teto},
     tremer(){tremor=1},dica(a){cobrir(dica,a)},transicao(dur,f,fim){trans={t:0,dur:calmo?.05:dur,f,fim}},contar(){contar=true},aoEfeitos(f){aoEfeitos=f},margens(f){margens=f},parada:()=>vis.p.distanceTo(fim.p)<.08,ocupado:()=>!!pego||!!trans||[...pecas,pecaSapo].some(p=>p.an),tela(v){const q=v.clone().project(cam);return[(q.x+1)*W/2,(1-q.y)*H/2]}};
   luz(0);return Object.assign(api,{ligar(){arrumar();addEventListener('resize',arrumar);requestAnimationFrame(quadro)}});
 }

@@ -1,7 +1,7 @@
 // Conteúdo da segunda-feira. Páginas do livro entre parênteses nos comentários.
 export const LIVRO='https://www.fabiovargassouza.com.br/vire-o-jogo/';
 export const ANTES=['Renegociar com o fornecedor','Fechar o módulo 1','Confirmar os instrutores','Relatório semanal','Reservar a sala'];
-export const DIAS=[null,'Segunda-feira','Terça-feira','Quarta-feira'];
+export const DIAS=[null,'Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira'];
 export const DEPOIS=['Relatório semanal','Levantamento da Juliana','Renegociar com o fornecedor','Avançar no módulo 1','Confirmar os instrutores'];
 export const ABERTURA=[ // p. 11-12
  'São 18h de segunda-feira. Júnior coordena um projeto de capacitação e tinha planejado cinco ações para hoje.',
@@ -91,5 +91,49 @@ export const METRICA=[ // p. 89
  ['Vou trabalhar no módulo todos os dias até sexta e conto para você como as coisas estão andando.',0,'Trabalhar todo dia é bom, mas não mostra se o ritmo basta para terminar na sexta.']];
 export const FEITO_QUARTA=['Lista curta, feita na véspera','Agenda com folga','E-mails com hora para acabar','Caixa de entrada resolvida','Meta de 4 páginas por dia'];
 
-export const CONVITE=[null,['Prioridade é só o começo','O livro completa o ciclo: energia para render, tempo com folga e foco para terminar o que importa.'],['Você já tem metade do ciclo','Prioridade e energia já estão na mesa. O livro completa com tempo e foco.'],['Falta uma peça do ciclo','Prioridade, energia e tempo já estão na mesa. O livro completa com o foco.']];
-export const SEGREDOS={sapo:'Você achou o sapo. Se houver dois para comer, comece pelo mais feio e mais gordo.',semaforo:'Você achou o semáforo. Verde, amarela e vermelha: são as três zonas de energia do dia.',ampulheta:'Você achou a ampulheta. Pela Lei de Parkinson, o trabalho cresce até ocupar todo o tempo que você dá a ele.'};
+export const CONVITE=[null,['Prioridade é só o começo','O livro completa o ciclo: energia para render, tempo com folga e foco para terminar o que importa.'],['Você já tem metade do ciclo','Prioridade e energia já estão na mesa. O livro completa com tempo e foco.'],['Falta uma peça do ciclo','Prioridade, energia e tempo já estão na mesa. O livro completa com o foco.'],['Você percorreu o ciclo','Prioridade, energia, tempo e foco já estão na mesa. O livro aprofunda cada um deles.']];
+export const SEGREDOS={sapo:'Você achou o sapo. Se houver dois para comer, comece pelo mais feio e mais gordo.',semaforo:'Você achou o semáforo. Verde, amarela e vermelha: são as três zonas de energia do dia.',ampulheta:'Você achou a ampulheta. Pela Lei de Parkinson, o trabalho cresce até ocupar todo o tempo que você dá a ele.',tomate:'Você achou o tomate. Em italiano, tomate é “pomodoro”. A técnica ganhou esse nome por causa de um cronômetro de cozinha como este.'};
+
+/* ---------- quinta: foco ---------- */
+export const PAGINA_QUINTA=['Escrever o módulo','Ver as mensagens','Voltar ao módulo','Olhar as notícias','Voltar ao módulo','Responder ao grupo','Voltar ao módulo'];
+export const ABRE_QUINTA=[
+ 'Quinta-feira, 8h. Júnior tem uma hora e meia só para o módulo 1. O texto está aberto, e o celular está ao lado.',
+ 'Às 9h30, ele já viu as mensagens, leu notícias e respondeu ao grupo. Do módulo, saiu um parágrafo.',
+ 'Tempo ele tinha. Faltou foco. Volte com ele para as 8h.'];
+export const PASTAS=[['projetos','Projetos','Tem prazo para acabar','#1f5563'],['areas','Áreas da vida','Acompanha sempre, sem data final','#2f6b3a'],['deposito','Depósito','Ainda não tem uso','#80600f']]; // p. 65-67
+export const INFORMACOES=[
+ ['Pesquisa para o módulo 1, que vence amanhã','projetos','Tem uso e tem prazo. Fica junto do projeto.','Essa informação serve a algo com prazo?'],
+ ['Carteira de vacinação dos filhos','areas','Família é responsabilidade de longo prazo. Fica guardada onde ele sabe achar.','Cuidar dos filhos tem data para acabar?'],
+ ['Citação bonita que ele viu hoje','deposito','Pode servir um dia, mas ainda não tem uso. No depósito, ela não ocupa a cabeça.','Júnior já sabe onde vai usar essa frase?'],
+ ['Contrato da plataforma, para assinar até o dia 30','projetos','Há uma entrega e uma data. É projeto.','Procure a data. O que ela indica?'],
+ ['Manual da geladeira','areas','A casa não tem prazo final. O manual fica à mão para quando precisar.','A casa é um projeto que termina ou algo de que se cuida sempre?']];
+export const METAS=[ // p. 120-122
+ ['Avançar bastante no módulo',0,'Quanto é bastante? Sem um número, ele não sabe se chegou lá.'],
+ ['Terminar o curso inteiro hoje',0,'A meta é clara, mas não cabe no tempo. Uma meta impossível desanima antes de começar.'],
+ ['Escrever 4 páginas até as 9h30',1,'Clara e possível: ele sabe quanto fazer e quando terminar.']];
+export const PREPARO=['Onde fica o celular?','O que fica na tela?','E o barulho da sala?','E se faltar vontade?'];
+export const AMBIENTE=[['aviao','Em modo avião, sobre a mesa','Mesmo em modo avião, só ver o celular já distrai.'],['fone','Fone que bloqueia ruído',''],['adiantar','Outra tarefa, para adiantar','Com outra tarefa aberta, a atenção se divide entre as duas.'],['porque','Escrever por que isso importa',''],['gaveta','Guardado, longe da vista',''],['so','Só o módulo, sem avisos','']],AMBIENTE_CERTO=['gaveta','so','fone','porque']; // p. 121, 132 e 136
+export const POMODOROS=[ // [passo concluído até aqui, situação, respostas] p. 58, 127-138
+ [0,'1º pomodoro. Aos dez minutos, bate a vontade de ver as mensagens.',[['Dar só uma olhada rápida',0,'A olhada é rápida, mas a volta demora. Depois de se distrair, a mente pode levar mais de 20 minutos para retomar.'],['Dizer “daqui a pouco eu vejo”',1,'Adiar funciona melhor do que proibir. Se a vontade voltar, ele repete a frase.'],['Lutar para não pensar nisso',0,'Quanto mais ele tenta não pensar, mais pensa.']]],
+ [0,'Ainda no 1º pomodoro, Júnior lembra que uma conta vence hoje.',[['Anotar no papel e voltar',1,'No papel, a conta não se perde e deixa de ocupar a cabeça dele.'],['Pagar logo, são dois minutos',0,'Dois minutos no banco, mais o tempo de voltar ao texto. A conta pode esperar o fim do bloco.'],['Guardar de cabeça até o fim',0,'O que fica pendente na cabeça continua pedindo atenção.']]],
+ [1,'Fim do 1º pomodoro. São cinco minutos de pausa.',[['Emendar com o próximo',0,'O foco também cansa. Sem a pausa, o próximo pomodoro rende menos.'],['Ver as redes sem levantar',0,'As redes enchem a cabeça de novidade. A mente não descansa.'],['Levantar e beber água',1,'Uma pausa simples e sem tela. A mente descansa e volta pronta.']]],
+ [2,'2º pomodoro. O celular toca na gaveta. É a escola do filho, um dos números que Júnior liberou.',[['Deixar tocar e ligar depois',0,'Ele liberou esse número justamente porque pode ser sério.'],['Atender a ligação',1,'Proteger o foco não é se isolar. Era um recado rápido, e ele volta ao texto.'],['Responder que está ocupado',0,'Nem sempre dá para adiar. Este número foi liberado porque pode ser sério.']]],
+ [4,'3º pomodoro. Falta o trecho mais chato do módulo, e o tédio aparece.',[['Perguntar para que ele serve',1,'Achar o propósito e algo novo no trecho traz a vontade de volta.'],['Trocar por algo mais leve',0,'O trecho chato vai continuar lá, e recomeçar custa mais.'],['Escrever qualquer coisa',0,'Júnior teria de refazer tudo amanhã, no dia da entrega.']]]];
+export const PASSOS=['1º pomodoro','Pausa','2º pomodoro','Pausa','3º pomodoro'];
+export const RETOMAR=[ // p. 140-141
+ ['Reler o parágrafo até entrar',0,'Ele já tentou duas vezes. Insistir só aumenta o cansaço.'],
+ ['Abrir as redes para arejar',0,'As redes trazem mais distração, e fica ainda mais difícil voltar.'],
+ ['Lavar a caneca e tentar de novo',1,'Uma tarefa mecânica descansa a atenção. Depois, ele volta. E um foco menor ainda é melhor do que nenhum.'],
+ ['Encerrar, porque o dia já era',0,'Ainda dá para aproveitar. Um foco menor é melhor do que nenhum.']];
+export const JUNTAR=[['da','Dá para juntar','Uma delas é automática','#2f6b3a'],['uma','Uma de cada vez','As duas pedem atenção','#80600f'],['nunca','Nunca','Põe vidas em risco','#8a2f1f']]; // p. 109-112
+export const DUPLAS=[
+ ['Escrever o módulo e participar da reunião','uma','As duas pedem a cabeça inteira. Alternar entre elas custa tempo e traz erros.','Alguma das duas ele faz sem pensar?'],
+ ['Lavar a louça e ouvir um audiolivro','da','Lavar a louça é quase automático. Só perde um trecho ou outro.','Lavar a louça exige que ele pense?'],
+ ['Dirigir e responder a uma mensagem','nunca','Aqui o preço não é só perder tempo. Pode ser um acidente.','O que acontece se a atenção falhar por dois segundos?'],
+ ['Ver um filme e ler um relatório','uma','Os dois disputam a mesma atenção, e nenhum fica bem entendido.','Dá para entender bem os dois ao mesmo tempo?'],
+ ['Caminhar no parque e ouvir um podcast','da','A caminhada segue sozinha, e a atenção fica com o podcast.','Qual das duas ele faz no automático?']];
+export const DESAFIO=[ // p. 122
+ ['Preciso estudar o método antes. Entrego na quarta ou, se for para amanhã, passamos a quem já domina?',1,'Ele foi honesto sobre a própria capacidade e ofereceu duas saídas. Com mais prazo, a tarefa vira um bom desafio.'],
+ ['Pode deixar comigo. Eu viro a noite, aprendo esse método sozinho e amanhã cedo entrego a análise.',0,'Sem dormir e sem dominar o método, o risco de erro é grande. E o módulo também vence amanhã.'],
+ ['Essa parte de estatística não é comigo. Melhor procurar outra pessoa da equipe para fazer isso.',0,'Pode até ser verdade, mas a resposta não ajuda Juliana a resolver o problema.']];
+export const FEITO_QUINTA=['Informação no lugar certo','Meta clara: 4 páginas','Celular longe da vista','Três pomodoros protegidos','Prazo combinado com Juliana'];
